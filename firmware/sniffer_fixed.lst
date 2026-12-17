@@ -1,0 +1,2017 @@
+                                      1 ;--------------------------------------------------------
+                                      2 ; File Created by SDCC : free open source ISO C Compiler
+                                      3 ; Version 4.5.0 #15242 (Linux)
+                                      4 ;--------------------------------------------------------
+                                      5 	.module sniffer_fixed
+                                      6 	
+                                      7 	.optsdcc -mmcs51 --model-large
+                                      8 ;--------------------------------------------------------
+                                      9 ; Public variables in this module
+                                     10 ;--------------------------------------------------------
+                                     11 	.globl _main
+                                     12 	.globl _handle_packet
+                                     13 	.globl _rferr_check
+                                     14 	.globl _radio_sniffer_init
+                                     15 	.globl _uart_check_cmd
+                                     16 	.globl _uart_puts
+                                     17 	.globl _uart_send_hex16
+                                     18 	.globl _uart_send_hex
+                                     19 	.globl _uart_send_byte
+                                     20 	.globl _uart_init
+                                     21 	.globl _clock_init
+                                     22 	.globl _P0DIR
+                                     23 	.globl _P0SEL
+                                     24 	.globl _PERCFG
+                                     25 	.globl _RFIRQF0
+                                     26 	.globl _RFST
+                                     27 	.globl _RFD
+                                     28 	.globl _CLKCONCMD
+                                     29 	.globl _U0GCR
+                                     30 	.globl _U0UCR
+                                     31 	.globl _U0BAUD
+                                     32 	.globl _U0DBUF
+                                     33 	.globl _CLKCONSTA
+                                     34 	.globl _IEN0
+                                     35 	.globl _S1CON
+                                     36 	.globl _RFERRF
+                                     37 	.globl _U0CSR
+                                     38 	.globl _P0
+                                     39 	.globl _radio_set_channel
+                                     40 ;--------------------------------------------------------
+                                     41 ; special function registers
+                                     42 ;--------------------------------------------------------
+                                     43 	.area RSEG    (ABS,DATA)
+      000000                         44 	.org 0x0000
+                           000080    45 _P0	=	0x0080
+                           000086    46 _U0CSR	=	0x0086
+                           0000BF    47 _RFERRF	=	0x00bf
+                           00009B    48 _S1CON	=	0x009b
+                           0000A8    49 _IEN0	=	0x00a8
+                           00009E    50 _CLKCONSTA	=	0x009e
+                           0000C1    51 _U0DBUF	=	0x00c1
+                           0000C2    52 _U0BAUD	=	0x00c2
+                           0000C4    53 _U0UCR	=	0x00c4
+                           0000C5    54 _U0GCR	=	0x00c5
+                           0000C6    55 _CLKCONCMD	=	0x00c6
+                           0000D9    56 _RFD	=	0x00d9
+                           0000E1    57 _RFST	=	0x00e1
+                           0000E9    58 _RFIRQF0	=	0x00e9
+                           0000F1    59 _PERCFG	=	0x00f1
+                           0000F3    60 _P0SEL	=	0x00f3
+                           0000FD    61 _P0DIR	=	0x00fd
+                                     62 ;--------------------------------------------------------
+                                     63 ; special function bits
+                                     64 ;--------------------------------------------------------
+                                     65 	.area RSEG    (ABS,DATA)
+      000000                         66 	.org 0x0000
+                                     67 ;--------------------------------------------------------
+                                     68 ; overlayable register banks
+                                     69 ;--------------------------------------------------------
+                                     70 	.area REG_BANK_0	(REL,OVR,DATA)
+      000000                         71 	.ds 8
+                                     72 ;--------------------------------------------------------
+                                     73 ; internal ram data
+                                     74 ;--------------------------------------------------------
+                                     75 	.area DSEG    (DATA)
+      000000                         76 _handle_packet_sloc0_1_0:
+      000000                         77 	.ds 1
+      000001                         78 _handle_packet_sloc1_1_0:
+      000001                         79 	.ds 1
+      000002                         80 _handle_packet_sloc2_1_0:
+      000002                         81 	.ds 1
+                                     82 ;--------------------------------------------------------
+                                     83 ; overlayable items in internal ram
+                                     84 ;--------------------------------------------------------
+                                     85 	.area	OSEG    (OVR,DATA)
+      000000                         86 _pan_pass_filter_sloc0_1_0:
+      000000                         87 	.ds 1
+      000001                         88 _pan_pass_filter_sloc1_1_0:
+      000001                         89 	.ds 3
+      000004                         90 _pan_pass_filter_sloc2_1_0:
+      000004                         91 	.ds 2
+                                     92 ;--------------------------------------------------------
+                                     93 ; Stack segment in internal ram
+                                     94 ;--------------------------------------------------------
+                                     95 	.area SSEG
+      000000                         96 __start__stack:
+      000000                         97 	.ds	1
+                                     98 
+                                     99 ;--------------------------------------------------------
+                                    100 ; indirectly addressable internal ram data
+                                    101 ;--------------------------------------------------------
+                                    102 	.area ISEG    (DATA)
+                                    103 ;--------------------------------------------------------
+                                    104 ; absolute internal ram data
+                                    105 ;--------------------------------------------------------
+                                    106 	.area IABS    (ABS,DATA)
+                                    107 	.area IABS    (ABS,DATA)
+                                    108 ;--------------------------------------------------------
+                                    109 ; bit data
+                                    110 ;--------------------------------------------------------
+                                    111 	.area BSEG    (BIT)
+                                    112 ;--------------------------------------------------------
+                                    113 ; paged external ram data
+                                    114 ;--------------------------------------------------------
+                                    115 	.area PSEG    (PAG,XDATA)
+                                    116 ;--------------------------------------------------------
+                                    117 ; uninitialized external ram data
+                                    118 ;--------------------------------------------------------
+                                    119 	.area XSEG    (XDATA)
+      000000                        120 _g_channel:
+      000000                        121 	.ds 1
+      000001                        122 _g_pan_filter:
+      000001                        123 	.ds 2
+      000003                        124 _g_raw_mode:
+      000003                        125 	.ds 1
+      000004                        126 _uart_send_byte_b_10000_6:
+      000004                        127 	.ds 1
+      000005                        128 _uart_send_hex_b_10000_8:
+      000005                        129 	.ds 1
+      000006                        130 _uart_send_hex_hex_10000_9:
+      000006                        131 	.ds 17
+      000017                        132 _uart_send_hex16_v_10000_10:
+      000017                        133 	.ds 2
+      000019                        134 _uart_puts_s_10000_12:
+      000019                        135 	.ds 3
+      00001C                        136 _uart_check_cmd_state_10000_15:
+      00001C                        137 	.ds 1
+      00001D                        138 _uart_check_cmd_ch_val_10000_15:
+      00001D                        139 	.ds 1
+      00001E                        140 _uart_check_cmd_pan_nibbles_10000_15:
+      00001E                        141 	.ds 1
+      00001F                        142 _uart_check_cmd_pan_val_10000_15:
+      00001F                        143 	.ds 2
+      000021                        144 _uart_check_cmd_c_10001_16:
+      000021                        145 	.ds 1
+      000022                        146 _uart_check_cmd_d_20001_23:
+      000022                        147 	.ds 1
+      000023                        148 _radio_set_channel_ch_10000_31:
+      000023                        149 	.ds 1
+      000024                        150 _pan_pass_filter_PARM_2:
+      000024                        151 	.ds 1
+      000025                        152 _pan_pass_filter_b_10000_35:
+      000025                        153 	.ds 3
+      000028                        154 _pan_pass_filter_o_10002_38:
+      000028                        155 	.ds 1
+      000029                        156 _handle_packet_pkt_buf_10000_45:
+      000029                        157 	.ds 128
+      0000A9                        158 _handle_packet_dst_offset_10002_53:
+      0000A9                        159 	.ds 1
+                                    160 ;--------------------------------------------------------
+                                    161 ; absolute external ram data
+                                    162 ;--------------------------------------------------------
+                                    163 	.area XABS    (ABS,XDATA)
+                                    164 ;--------------------------------------------------------
+                                    165 ; initialized external ram data
+                                    166 ;--------------------------------------------------------
+                                    167 	.area XISEG   (XDATA)
+                                    168 	.area HOME    (CODE)
+                                    169 	.area GSINIT0 (CODE)
+                                    170 	.area GSINIT1 (CODE)
+                                    171 	.area GSINIT2 (CODE)
+                                    172 	.area GSINIT3 (CODE)
+                                    173 	.area GSINIT4 (CODE)
+                                    174 	.area GSINIT5 (CODE)
+                                    175 	.area GSINIT  (CODE)
+                                    176 	.area GSFINAL (CODE)
+                                    177 	.area CSEG    (CODE)
+                                    178 ;--------------------------------------------------------
+                                    179 ; interrupt vector
+                                    180 ;--------------------------------------------------------
+                                    181 	.area HOME    (CODE)
+      000000                        182 __interrupt_vect:
+      000000 02r00r00         [24]  183 	ljmp	__sdcc_gsinit_startup
+                                    184 ; restartable atomic support routines
+      000003                        185 	.ds	5
+      000008                        186 sdcc_atomic_exchange_rollback_start::
+      000008 00               [12]  187 	nop
+      000009 00               [12]  188 	nop
+      00000A                        189 sdcc_atomic_exchange_pdata_impl:
+      00000A E2               [24]  190 	movx	a, @r0
+      00000B FB               [12]  191 	mov	r3, a
+      00000C EA               [12]  192 	mov	a, r2
+      00000D F2               [24]  193 	movx	@r0, a
+      00000E 80 2C            [24]  194 	sjmp	sdcc_atomic_exchange_exit
+      000010 00               [12]  195 	nop
+      000011 00               [12]  196 	nop
+      000012                        197 sdcc_atomic_exchange_xdata_impl:
+      000012 E0               [24]  198 	movx	a, @dptr
+      000013 FB               [12]  199 	mov	r3, a
+      000014 EA               [12]  200 	mov	a, r2
+      000015 F0               [24]  201 	movx	@dptr, a
+      000016 80 24            [24]  202 	sjmp	sdcc_atomic_exchange_exit
+      000018                        203 sdcc_atomic_compare_exchange_idata_impl:
+      000018 E6               [12]  204 	mov	a, @r0
+      000019 B5 02 02         [24]  205 	cjne	a, ar2, .+#5
+      00001C EB               [12]  206 	mov	a, r3
+      00001D F6               [12]  207 	mov	@r0, a
+      00001E 22               [24]  208 	ret
+      00001F 00               [12]  209 	nop
+      000020                        210 sdcc_atomic_compare_exchange_pdata_impl:
+      000020 E2               [24]  211 	movx	a, @r0
+      000021 B5 02 02         [24]  212 	cjne	a, ar2, .+#5
+      000024 EB               [12]  213 	mov	a, r3
+      000025 F2               [24]  214 	movx	@r0, a
+      000026 22               [24]  215 	ret
+      000027 00               [12]  216 	nop
+      000028                        217 sdcc_atomic_compare_exchange_xdata_impl:
+      000028 E0               [24]  218 	movx	a, @dptr
+      000029 B5 02 02         [24]  219 	cjne	a, ar2, .+#5
+      00002C EB               [12]  220 	mov	a, r3
+      00002D F0               [24]  221 	movx	@dptr, a
+      00002E 22               [24]  222 	ret
+      00002F                        223 sdcc_atomic_exchange_rollback_end::
+                                    224 
+      00002F                        225 sdcc_atomic_exchange_gptr_impl::
+      00002F 30 F6 E0         [24]  226 	jnb	b.6, sdcc_atomic_exchange_xdata_impl
+      000032 A8 82            [24]  227 	mov	r0, dpl
+      000034 20 F5 D3         [24]  228 	jb	b.5, sdcc_atomic_exchange_pdata_impl
+      000037                        229 sdcc_atomic_exchange_idata_impl:
+      000037 EA               [12]  230 	mov	a, r2
+      000038 C6               [12]  231 	xch	a, @r0
+      000039 F5 82            [12]  232 	mov	dpl, a
+      00003B 22               [24]  233 	ret
+      00003C                        234 sdcc_atomic_exchange_exit:
+      00003C 8B 82            [24]  235 	mov	dpl, r3
+      00003E 22               [24]  236 	ret
+      00003F                        237 sdcc_atomic_compare_exchange_gptr_impl::
+      00003F 30 F6 E6         [24]  238 	jnb	b.6, sdcc_atomic_compare_exchange_xdata_impl
+      000042 A8 82            [24]  239 	mov	r0, dpl
+      000044 20 F5 D9         [24]  240 	jb	b.5, sdcc_atomic_compare_exchange_pdata_impl
+      000047 80 CF            [24]  241 	sjmp	sdcc_atomic_compare_exchange_idata_impl
+                                    242 ;--------------------------------------------------------
+                                    243 ; global & static initialisations
+                                    244 ;--------------------------------------------------------
+                                    245 	.area HOME    (CODE)
+                                    246 	.area GSINIT  (CODE)
+                                    247 	.area GSFINAL (CODE)
+                                    248 	.area GSINIT  (CODE)
+                                    249 	.globl __sdcc_gsinit_startup
+                                    250 	.globl __sdcc_program_startup
+                                    251 	.globl __start__stack
+                                    252 	.globl __mcs51_genXINIT
+                                    253 	.globl __mcs51_genXRAMCLEAR
+                                    254 	.globl __mcs51_genRAMCLEAR
+                                    255 ;------------------------------------------------------------
+                                    256 ;Allocation info for local variables in function 'uart_check_cmd'
+                                    257 ;------------------------------------------------------------
+                                    258 ;state         Allocated with name '_uart_check_cmd_state_10000_15'
+                                    259 ;ch_val        Allocated with name '_uart_check_cmd_ch_val_10000_15'
+                                    260 ;pan_nibbles   Allocated with name '_uart_check_cmd_pan_nibbles_10000_15'
+                                    261 ;pan_val       Allocated with name '_uart_check_cmd_pan_val_10000_15'
+                                    262 ;c             Allocated with name '_uart_check_cmd_c_10001_16'
+                                    263 ;d             Allocated with name '_uart_check_cmd_d_20001_23'
+                                    264 ;------------------------------------------------------------
+                                    265 ;	sniffer_fixed.c:193: static uint8_t state = 0;        /* 0=нет, 1=канал, 2=pan */
+      000000 90r00r1C         [24]  266 	mov	dptr,#_uart_check_cmd_state_10000_15
+      000003 E4               [12]  267 	clr	a
+      000004 F0               [24]  268 	movx	@dptr,a
+                                    269 ;	sniffer_fixed.c:194: static uint8_t ch_val = 0;
+      000005 90r00r1D         [24]  270 	mov	dptr,#_uart_check_cmd_ch_val_10000_15
+      000008 F0               [24]  271 	movx	@dptr,a
+                                    272 ;	sniffer_fixed.c:195: static uint8_t pan_nibbles = 0;
+      000009 90r00r1E         [24]  273 	mov	dptr,#_uart_check_cmd_pan_nibbles_10000_15
+      00000C F0               [24]  274 	movx	@dptr,a
+                                    275 ;	sniffer_fixed.c:196: static uint16_t pan_val = 0;
+      00000D 90r00r1F         [24]  276 	mov	dptr,#_uart_check_cmd_pan_val_10000_15
+      000010 F0               [24]  277 	movx	@dptr,a
+      000011 A3               [24]  278 	inc	dptr
+      000012 F0               [24]  279 	movx	@dptr,a
+                                    280 	.area GSFINAL (CODE)
+      000000 02r00r49         [24]  281 	ljmp	__sdcc_program_startup
+                                    282 ;--------------------------------------------------------
+                                    283 ; Home
+                                    284 ;--------------------------------------------------------
+                                    285 	.area HOME    (CODE)
+                                    286 	.area HOME    (CODE)
+      000049                        287 __sdcc_program_startup:
+      000049 02r08r63         [24]  288 	ljmp	_main
+                                    289 ;	return from main will return to caller
+                                    290 ;--------------------------------------------------------
+                                    291 ; code
+                                    292 ;--------------------------------------------------------
+                                    293 	.area CSEG    (CODE)
+                                    294 ;------------------------------------------------------------
+                                    295 ;Allocation info for local variables in function 'clock_init'
+                                    296 ;------------------------------------------------------------
+                                    297 ;	sniffer_fixed.c:143: void clock_init(void) {
+                                    298 ;	-----------------------------------------
+                                    299 ;	 function clock_init
+                                    300 ;	-----------------------------------------
+      000000                        301 _clock_init:
+                           000007   302 	ar7 = 0x07
+                           000006   303 	ar6 = 0x06
+                           000005   304 	ar5 = 0x05
+                           000004   305 	ar4 = 0x04
+                           000003   306 	ar3 = 0x03
+                           000002   307 	ar2 = 0x02
+                           000001   308 	ar1 = 0x01
+                           000000   309 	ar0 = 0x00
+                                    310 ;	sniffer_fixed.c:144: CLKCONCMD &= ~0x40;              /* 32 MHz XOSC */
+      000000 53 C6 BF         [24]  311 	anl	_CLKCONCMD,#0xbf
+                                    312 ;	sniffer_fixed.c:145: while (CLKCONSTA & 0x40);
+      000003                        313 00101$:
+      000003 E5 9E            [12]  314 	mov	a,_CLKCONSTA
+      000005 20 E6 FB         [24]  315 	jb	acc.6,00101$
+                                    316 ;	sniffer_fixed.c:146: CLKCONCMD &= ~0x47;              /* делитель 1 */
+      000008 53 C6 B8         [24]  317 	anl	_CLKCONCMD,#0xb8
+                                    318 ;	sniffer_fixed.c:147: }
+      00000B 22               [24]  319 	ret
+                                    320 ;------------------------------------------------------------
+                                    321 ;Allocation info for local variables in function 'uart_init'
+                                    322 ;------------------------------------------------------------
+                                    323 ;	sniffer_fixed.c:149: void uart_init(void) {
+                                    324 ;	-----------------------------------------
+                                    325 ;	 function uart_init
+                                    326 ;	-----------------------------------------
+      00000C                        327 _uart_init:
+                                    328 ;	sniffer_fixed.c:150: PERCFG &= ~0x01;                 /* UART0 alt 1: P0.2 RX, P0.3 TX */
+      00000C 53 F1 FE         [24]  329 	anl	_PERCFG,#0xfe
+                                    330 ;	sniffer_fixed.c:151: P0SEL |= (1 << 2) | (1 << 3);
+      00000F 43 F3 0C         [24]  331 	orl	_P0SEL,#0x0c
+                                    332 ;	sniffer_fixed.c:152: P0DIR |= (1 << 3);
+      000012 43 FD 08         [24]  333 	orl	_P0DIR,#0x08
+                                    334 ;	sniffer_fixed.c:153: P0DIR &= ~(1 << 2);
+      000015 53 FD FB         [24]  335 	anl	_P0DIR,#0xfb
+                                    336 ;	sniffer_fixed.c:155: U0CSR |= 0x80;                   /* UART mode */
+      000018 43 86 80         [24]  337 	orl	_U0CSR,#0x80
+                                    338 ;	sniffer_fixed.c:156: U0GCR = (U0GCR & ~0x1F) | 11;
+      00001B 74 E0            [12]  339 	mov	a,#0xe0
+      00001D 55 C5            [12]  340 	anl	a,_U0GCR
+      00001F 44 0B            [12]  341 	orl	a,#0x0b
+      000021 F5 C5            [12]  342 	mov	_U0GCR,a
+                                    343 ;	sniffer_fixed.c:157: U0BAUD = 216;                    /* 115200 @ 32 MHz */
+      000023 75 C2 D8         [24]  344 	mov	_U0BAUD,#0xd8
+                                    345 ;	sniffer_fixed.c:158: U0UCR = 0x02;                    /* 8N1 */
+      000026 75 C4 02         [24]  346 	mov	_U0UCR,#0x02
+                                    347 ;	sniffer_fixed.c:159: U0CSR |= 0x40;                   /* RX enable */
+      000029 43 86 40         [24]  348 	orl	_U0CSR,#0x40
+                                    349 ;	sniffer_fixed.c:160: }
+      00002C 22               [24]  350 	ret
+                                    351 ;------------------------------------------------------------
+                                    352 ;Allocation info for local variables in function 'uart_send_byte'
+                                    353 ;------------------------------------------------------------
+                                    354 ;b             Allocated with name '_uart_send_byte_b_10000_6'
+                                    355 ;------------------------------------------------------------
+                                    356 ;	sniffer_fixed.c:168: void uart_send_byte(uint8_t b) {
+                                    357 ;	-----------------------------------------
+                                    358 ;	 function uart_send_byte
+                                    359 ;	-----------------------------------------
+      00002D                        360 _uart_send_byte:
+      00002D E5 82            [12]  361 	mov	a,dpl
+      00002F 90r00r04         [24]  362 	mov	dptr,#_uart_send_byte_b_10000_6
+      000032 F0               [24]  363 	movx	@dptr,a
+                                    364 ;	sniffer_fixed.c:169: U0DBUF = b;
+      000033 E0               [24]  365 	movx	a,@dptr
+      000034 F5 C1            [12]  366 	mov	_U0DBUF,a
+                                    367 ;	sniffer_fixed.c:170: while (!(U0CSR & 0x02));
+      000036                        368 00101$:
+      000036 E5 86            [12]  369 	mov	a,_U0CSR
+      000038 30 E1 FB         [24]  370 	jnb	acc.1,00101$
+                                    371 ;	sniffer_fixed.c:171: U0CSR &= ~0x02;
+      00003B 53 86 FD         [24]  372 	anl	_U0CSR,#0xfd
+                                    373 ;	sniffer_fixed.c:172: }
+      00003E 22               [24]  374 	ret
+                                    375 ;------------------------------------------------------------
+                                    376 ;Allocation info for local variables in function 'uart_send_hex'
+                                    377 ;------------------------------------------------------------
+                                    378 ;b             Allocated with name '_uart_send_hex_b_10000_8'
+                                    379 ;hex           Allocated with name '_uart_send_hex_hex_10000_9'
+                                    380 ;------------------------------------------------------------
+                                    381 ;	sniffer_fixed.c:175: void uart_send_hex(uint8_t b) {
+                                    382 ;	-----------------------------------------
+                                    383 ;	 function uart_send_hex
+                                    384 ;	-----------------------------------------
+      00003F                        385 _uart_send_hex:
+      00003F E5 82            [12]  386 	mov	a,dpl
+      000041 90r00r05         [24]  387 	mov	dptr,#_uart_send_hex_b_10000_8
+      000044 F0               [24]  388 	movx	@dptr,a
+                                    389 ;	sniffer_fixed.c:176: const char hex[] = "0123456789ABCDEF";
+      000045 90r00r06         [24]  390 	mov	dptr,#_uart_send_hex_hex_10000_9
+      000048 74 30            [12]  391 	mov	a,#0x30
+      00004A F0               [24]  392 	movx	@dptr,a
+      00004B 90r00r07         [24]  393 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0001)
+      00004E 04               [12]  394 	inc	a
+      00004F F0               [24]  395 	movx	@dptr,a
+      000050 90r00r08         [24]  396 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0002)
+      000053 04               [12]  397 	inc	a
+      000054 F0               [24]  398 	movx	@dptr,a
+      000055 90r00r09         [24]  399 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0003)
+      000058 04               [12]  400 	inc	a
+      000059 F0               [24]  401 	movx	@dptr,a
+      00005A 90r00r0A         [24]  402 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0004)
+      00005D 04               [12]  403 	inc	a
+      00005E F0               [24]  404 	movx	@dptr,a
+      00005F 90r00r0B         [24]  405 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0005)
+      000062 04               [12]  406 	inc	a
+      000063 F0               [24]  407 	movx	@dptr,a
+      000064 90r00r0C         [24]  408 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0006)
+      000067 04               [12]  409 	inc	a
+      000068 F0               [24]  410 	movx	@dptr,a
+      000069 90r00r0D         [24]  411 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0007)
+      00006C 04               [12]  412 	inc	a
+      00006D F0               [24]  413 	movx	@dptr,a
+      00006E 90r00r0E         [24]  414 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0008)
+      000071 04               [12]  415 	inc	a
+      000072 F0               [24]  416 	movx	@dptr,a
+      000073 90r00r0F         [24]  417 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0009)
+      000076 04               [12]  418 	inc	a
+      000077 F0               [24]  419 	movx	@dptr,a
+      000078 90r00r10         [24]  420 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x000a)
+      00007B 74 41            [12]  421 	mov	a,#0x41
+      00007D F0               [24]  422 	movx	@dptr,a
+      00007E 90r00r11         [24]  423 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x000b)
+      000081 04               [12]  424 	inc	a
+      000082 F0               [24]  425 	movx	@dptr,a
+      000083 90r00r12         [24]  426 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x000c)
+      000086 04               [12]  427 	inc	a
+      000087 F0               [24]  428 	movx	@dptr,a
+      000088 90r00r13         [24]  429 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x000d)
+      00008B 04               [12]  430 	inc	a
+      00008C F0               [24]  431 	movx	@dptr,a
+      00008D 90r00r14         [24]  432 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x000e)
+      000090 04               [12]  433 	inc	a
+      000091 F0               [24]  434 	movx	@dptr,a
+      000092 90r00r15         [24]  435 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x000f)
+      000095 04               [12]  436 	inc	a
+      000096 F0               [24]  437 	movx	@dptr,a
+      000097 90r00r16         [24]  438 	mov	dptr,#(_uart_send_hex_hex_10000_9 + 0x0010)
+      00009A E4               [12]  439 	clr	a
+      00009B F0               [24]  440 	movx	@dptr,a
+                                    441 ;	sniffer_fixed.c:177: uart_send_byte(hex[(b >> 4) & 0x0F]);
+      00009C 90r00r05         [24]  442 	mov	dptr,#_uart_send_hex_b_10000_8
+      00009F E0               [24]  443 	movx	a,@dptr
+      0000A0 FF               [12]  444 	mov	r7,a
+      0000A1 C4               [12]  445 	swap	a
+      0000A2 54 0F            [12]  446 	anl	a,#0x0f
+      0000A4 24r06            [12]  447 	add	a, #_uart_send_hex_hex_10000_9
+      0000A6 F5 82            [12]  448 	mov	dpl,a
+      0000A8 E4               [12]  449 	clr	a
+      0000A9 34s00            [12]  450 	addc	a,#(_uart_send_hex_hex_10000_9 >> 8)
+      0000AB F5 83            [12]  451 	mov	dph,a
+      0000AD E0               [24]  452 	movx	a,@dptr
+      0000AE F5 82            [12]  453 	mov	dpl,a
+      0000B0 C0 07            [24]  454 	push	ar7
+      0000B2 12r00r2D         [24]  455 	lcall	_uart_send_byte
+      0000B5 D0 07            [24]  456 	pop	ar7
+                                    457 ;	sniffer_fixed.c:178: uart_send_byte(hex[b & 0x0F]);
+      0000B7 74 0F            [12]  458 	mov	a,#0x0f
+      0000B9 5F               [12]  459 	anl	a,r7
+      0000BA 24r06            [12]  460 	add	a, #_uart_send_hex_hex_10000_9
+      0000BC F5 82            [12]  461 	mov	dpl,a
+      0000BE E4               [12]  462 	clr	a
+      0000BF 34s00            [12]  463 	addc	a,#(_uart_send_hex_hex_10000_9 >> 8)
+      0000C1 F5 83            [12]  464 	mov	dph,a
+      0000C3 E0               [24]  465 	movx	a,@dptr
+      0000C4 F5 82            [12]  466 	mov	dpl,a
+                                    467 ;	sniffer_fixed.c:179: }
+      0000C6 02r00r2D         [24]  468 	ljmp	_uart_send_byte
+                                    469 ;------------------------------------------------------------
+                                    470 ;Allocation info for local variables in function 'uart_send_hex16'
+                                    471 ;------------------------------------------------------------
+                                    472 ;v             Allocated with name '_uart_send_hex16_v_10000_10'
+                                    473 ;------------------------------------------------------------
+                                    474 ;	sniffer_fixed.c:181: void uart_send_hex16(uint16_t v) {
+                                    475 ;	-----------------------------------------
+                                    476 ;	 function uart_send_hex16
+                                    477 ;	-----------------------------------------
+      0000C9                        478 _uart_send_hex16:
+      0000C9 AF 83            [24]  479 	mov	r7,dph
+      0000CB E5 82            [12]  480 	mov	a,dpl
+      0000CD 90r00r17         [24]  481 	mov	dptr,#_uart_send_hex16_v_10000_10
+      0000D0 F0               [24]  482 	movx	@dptr,a
+      0000D1 EF               [12]  483 	mov	a,r7
+      0000D2 A3               [24]  484 	inc	dptr
+      0000D3 F0               [24]  485 	movx	@dptr,a
+                                    486 ;	sniffer_fixed.c:182: uart_send_hex((uint8_t)(v >> 8));
+      0000D4 90r00r17         [24]  487 	mov	dptr,#_uart_send_hex16_v_10000_10
+      0000D7 E0               [24]  488 	movx	a,@dptr
+      0000D8 FE               [12]  489 	mov	r6,a
+      0000D9 A3               [24]  490 	inc	dptr
+      0000DA E0               [24]  491 	movx	a,@dptr
+      0000DB FF               [12]  492 	mov	r7,a
+      0000DC F5 82            [12]  493 	mov	dpl,a
+      0000DE C0 07            [24]  494 	push	ar7
+      0000E0 C0 06            [24]  495 	push	ar6
+      0000E2 12r00r3F         [24]  496 	lcall	_uart_send_hex
+      0000E5 D0 06            [24]  497 	pop	ar6
+      0000E7 D0 07            [24]  498 	pop	ar7
+                                    499 ;	sniffer_fixed.c:183: uart_send_hex((uint8_t)v);
+      0000E9 8E 82            [24]  500 	mov	dpl, r6
+                                    501 ;	sniffer_fixed.c:184: }
+      0000EB 02r00r3F         [24]  502 	ljmp	_uart_send_hex
+                                    503 ;------------------------------------------------------------
+                                    504 ;Allocation info for local variables in function 'uart_puts'
+                                    505 ;------------------------------------------------------------
+                                    506 ;s             Allocated with name '_uart_puts_s_10000_12'
+                                    507 ;------------------------------------------------------------
+                                    508 ;	sniffer_fixed.c:186: void uart_puts(const char *s) {
+                                    509 ;	-----------------------------------------
+                                    510 ;	 function uart_puts
+                                    511 ;	-----------------------------------------
+      0000EE                        512 _uart_puts:
+      0000EE AF F0            [24]  513 	mov	r7,b
+      0000F0 AE 83            [24]  514 	mov	r6,dph
+      0000F2 E5 82            [12]  515 	mov	a,dpl
+      0000F4 90r00r19         [24]  516 	mov	dptr,#_uart_puts_s_10000_12
+      0000F7 F0               [24]  517 	movx	@dptr,a
+      0000F8 EE               [12]  518 	mov	a,r6
+      0000F9 A3               [24]  519 	inc	dptr
+      0000FA F0               [24]  520 	movx	@dptr,a
+      0000FB EF               [12]  521 	mov	a,r7
+      0000FC A3               [24]  522 	inc	dptr
+      0000FD F0               [24]  523 	movx	@dptr,a
+                                    524 ;	sniffer_fixed.c:187: while (*s) uart_send_byte(*s++);
+      0000FE 90r00r19         [24]  525 	mov	dptr,#_uart_puts_s_10000_12
+      000101 E0               [24]  526 	movx	a,@dptr
+      000102 FD               [12]  527 	mov	r5,a
+      000103 A3               [24]  528 	inc	dptr
+      000104 E0               [24]  529 	movx	a,@dptr
+      000105 FE               [12]  530 	mov	r6,a
+      000106 A3               [24]  531 	inc	dptr
+      000107 E0               [24]  532 	movx	a,@dptr
+      000108 FF               [12]  533 	mov	r7,a
+      000109                        534 00101$:
+      000109 8D 82            [24]  535 	mov	dpl,r5
+      00010B 8E 83            [24]  536 	mov	dph,r6
+      00010D 8F F0            [24]  537 	mov	b,r7
+      00010F 12r00r00         [24]  538 	lcall	__gptrget
+      000112 FC               [12]  539 	mov	r4,a
+      000113 60 23            [24]  540 	jz	00108$
+      000115 0D               [12]  541 	inc	r5
+      000116 BD 00 01         [24]  542 	cjne	r5,#0x00,00120$
+      000119 0E               [12]  543 	inc	r6
+      00011A                        544 00120$:
+      00011A 90r00r19         [24]  545 	mov	dptr,#_uart_puts_s_10000_12
+      00011D ED               [12]  546 	mov	a,r5
+      00011E F0               [24]  547 	movx	@dptr,a
+      00011F EE               [12]  548 	mov	a,r6
+      000120 A3               [24]  549 	inc	dptr
+      000121 F0               [24]  550 	movx	@dptr,a
+      000122 EF               [12]  551 	mov	a,r7
+      000123 A3               [24]  552 	inc	dptr
+      000124 F0               [24]  553 	movx	@dptr,a
+      000125 8C 82            [24]  554 	mov	dpl, r4
+      000127 C0 07            [24]  555 	push	ar7
+      000129 C0 06            [24]  556 	push	ar6
+      00012B C0 05            [24]  557 	push	ar5
+      00012D 12r00r2D         [24]  558 	lcall	_uart_send_byte
+      000130 D0 05            [24]  559 	pop	ar5
+      000132 D0 06            [24]  560 	pop	ar6
+      000134 D0 07            [24]  561 	pop	ar7
+      000136 80 D1            [24]  562 	sjmp	00101$
+      000138                        563 00108$:
+      000138 90r00r19         [24]  564 	mov	dptr,#_uart_puts_s_10000_12
+      00013B ED               [12]  565 	mov	a,r5
+      00013C F0               [24]  566 	movx	@dptr,a
+      00013D EE               [12]  567 	mov	a,r6
+      00013E A3               [24]  568 	inc	dptr
+      00013F F0               [24]  569 	movx	@dptr,a
+      000140 EF               [12]  570 	mov	a,r7
+      000141 A3               [24]  571 	inc	dptr
+      000142 F0               [24]  572 	movx	@dptr,a
+                                    573 ;	sniffer_fixed.c:188: }
+      000143 22               [24]  574 	ret
+                                    575 ;------------------------------------------------------------
+                                    576 ;Allocation info for local variables in function 'uart_check_cmd'
+                                    577 ;------------------------------------------------------------
+                                    578 ;state         Allocated with name '_uart_check_cmd_state_10000_15'
+                                    579 ;ch_val        Allocated with name '_uart_check_cmd_ch_val_10000_15'
+                                    580 ;pan_nibbles   Allocated with name '_uart_check_cmd_pan_nibbles_10000_15'
+                                    581 ;pan_val       Allocated with name '_uart_check_cmd_pan_val_10000_15'
+                                    582 ;c             Allocated with name '_uart_check_cmd_c_10001_16'
+                                    583 ;d             Allocated with name '_uart_check_cmd_d_20001_23'
+                                    584 ;------------------------------------------------------------
+                                    585 ;	sniffer_fixed.c:192: void uart_check_cmd(void) {
+                                    586 ;	-----------------------------------------
+                                    587 ;	 function uart_check_cmd
+                                    588 ;	-----------------------------------------
+      000144                        589 _uart_check_cmd:
+                                    590 ;	sniffer_fixed.c:198: if (!(U0CSR & 0x04)) return;     /* RX_BYTE (сбрасывается чтением U0DBUF) */
+      000144 E5 86            [12]  591 	mov	a,_U0CSR
+      000146 20 E2 01         [24]  592 	jb	acc.2,00102$
+      000149 22               [24]  593 	ret
+      00014A                        594 00102$:
+                                    595 ;	sniffer_fixed.c:199: char c = U0DBUF;
+      00014A 90r00r21         [24]  596 	mov	dptr,#_uart_check_cmd_c_10001_16
+      00014D E5 C1            [12]  597 	mov	a,_U0DBUF
+      00014F F0               [24]  598 	movx	@dptr,a
+                                    599 ;	sniffer_fixed.c:201: if (c == 'c' || c == 'C') { state = 1; ch_val = 0; return; }
+      000150 E0               [24]  600 	movx	a,@dptr
+      000151 FF               [12]  601 	mov	r7,a
+      000152 BF 63 02         [24]  602 	cjne	r7,#0x63,00335$
+      000155 80 03            [24]  603 	sjmp	00103$
+      000157                        604 00335$:
+      000157 BF 43 0C         [24]  605 	cjne	r7,#0x43,00104$
+      00015A                        606 00103$:
+      00015A 90r00r1C         [24]  607 	mov	dptr,#_uart_check_cmd_state_10000_15
+      00015D 74 01            [12]  608 	mov	a,#0x01
+      00015F F0               [24]  609 	movx	@dptr,a
+      000160 90r00r1D         [24]  610 	mov	dptr,#_uart_check_cmd_ch_val_10000_15
+      000163 E4               [12]  611 	clr	a
+      000164 F0               [24]  612 	movx	@dptr,a
+      000165 22               [24]  613 	ret
+      000166                        614 00104$:
+                                    615 ;	sniffer_fixed.c:202: if (c == 'p' || c == 'P') { state = 2; pan_val = 0; pan_nibbles = 0; return; }
+      000166 BF 70 02         [24]  616 	cjne	r7,#0x70,00338$
+      000169 80 03            [24]  617 	sjmp	00106$
+      00016B                        618 00338$:
+      00016B BF 50 12         [24]  619 	cjne	r7,#0x50,00107$
+      00016E                        620 00106$:
+      00016E 90r00r1C         [24]  621 	mov	dptr,#_uart_check_cmd_state_10000_15
+      000171 74 02            [12]  622 	mov	a,#0x02
+      000173 F0               [24]  623 	movx	@dptr,a
+      000174 90r00r1F         [24]  624 	mov	dptr,#_uart_check_cmd_pan_val_10000_15
+      000177 E4               [12]  625 	clr	a
+      000178 F0               [24]  626 	movx	@dptr,a
+      000179 A3               [24]  627 	inc	dptr
+      00017A F0               [24]  628 	movx	@dptr,a
+      00017B 90r00r1E         [24]  629 	mov	dptr,#_uart_check_cmd_pan_nibbles_10000_15
+      00017E F0               [24]  630 	movx	@dptr,a
+      00017F 22               [24]  631 	ret
+      000180                        632 00107$:
+                                    633 ;	sniffer_fixed.c:205: if (state == 0 && (c == 'r' || c == 'R')) {
+      000180 90r00r1C         [24]  634 	mov	dptr,#_uart_check_cmd_state_10000_15
+      000183 E0               [24]  635 	movx	a,@dptr
+      000184 FE               [12]  636 	mov	r6,a
+      000185 70 17            [24]  637 	jnz	00110$
+      000187 BF 72 02         [24]  638 	cjne	r7,#0x72,00342$
+      00018A 80 03            [24]  639 	sjmp	00109$
+      00018C                        640 00342$:
+      00018C BF 52 0F         [24]  641 	cjne	r7,#0x52,00110$
+      00018F                        642 00109$:
+                                    643 ;	sniffer_fixed.c:206: g_raw_mode = 1;
+      00018F 90r00r03         [24]  644 	mov	dptr,#_g_raw_mode
+      000192 74 01            [12]  645 	mov	a,#0x01
+      000194 F0               [24]  646 	movx	@dptr,a
+                                    647 ;	sniffer_fixed.c:207: uart_puts("RAW ON\r\n");
+      000195 90r00r00         [24]  648 	mov	dptr,#___str_1
+      000198 75 F0 80         [24]  649 	mov	b, #0x80
+                                    650 ;	sniffer_fixed.c:208: return;
+      00019B 02r00rEE         [24]  651 	ljmp	_uart_puts
+      00019E                        652 00110$:
+                                    653 ;	sniffer_fixed.c:210: if (state == 0 && (c == 'f' || c == 'F')) {
+      00019E EE               [12]  654 	mov	a,r6
+      00019F 70 1B            [24]  655 	jnz	00114$
+      0001A1 90r00r21         [24]  656 	mov	dptr,#_uart_check_cmd_c_10001_16
+      0001A4 E0               [24]  657 	movx	a,@dptr
+      0001A5 FF               [12]  658 	mov	r7,a
+      0001A6 BF 66 02         [24]  659 	cjne	r7,#0x66,00346$
+      0001A9 80 03            [24]  660 	sjmp	00113$
+      0001AB                        661 00346$:
+      0001AB BF 46 0E         [24]  662 	cjne	r7,#0x46,00114$
+      0001AE                        663 00113$:
+                                    664 ;	sniffer_fixed.c:211: g_raw_mode = 0;
+      0001AE 90r00r03         [24]  665 	mov	dptr,#_g_raw_mode
+      0001B1 E4               [12]  666 	clr	a
+      0001B2 F0               [24]  667 	movx	@dptr,a
+                                    668 ;	sniffer_fixed.c:212: uart_puts("FLD ON\r\n");
+      0001B3 90r00r09         [24]  669 	mov	dptr,#___str_2
+      0001B6 75 F0 80         [24]  670 	mov	b, #0x80
+                                    671 ;	sniffer_fixed.c:213: return;
+      0001B9 02r00rEE         [24]  672 	ljmp	_uart_puts
+      0001BC                        673 00114$:
+                                    674 ;	sniffer_fixed.c:215: if (c == 'i' || c == 'I') {
+      0001BC 90r00r21         [24]  675 	mov	dptr,#_uart_check_cmd_c_10001_16
+      0001BF E0               [24]  676 	movx	a,@dptr
+      0001C0 FF               [12]  677 	mov	r7,a
+      0001C1 BF 69 02         [24]  678 	cjne	r7,#0x69,00349$
+      0001C4 80 03            [24]  679 	sjmp	00117$
+      0001C6                        680 00349$:
+      0001C6 BF 49 4A         [24]  681 	cjne	r7,#0x49,00118$
+      0001C9                        682 00117$:
+                                    683 ;	sniffer_fixed.c:216: state = 0;
+      0001C9 90r00r1C         [24]  684 	mov	dptr,#_uart_check_cmd_state_10000_15
+      0001CC E4               [12]  685 	clr	a
+      0001CD F0               [24]  686 	movx	@dptr,a
+                                    687 ;	sniffer_fixed.c:217: uart_puts("CH:");
+      0001CE 90r00r12         [24]  688 	mov	dptr,#___str_3
+      0001D1 75 F0 80         [24]  689 	mov	b, #0x80
+      0001D4 12r00rEE         [24]  690 	lcall	_uart_puts
+                                    691 ;	sniffer_fixed.c:218: uart_send_hex(g_channel);
+      0001D7 90r00r00         [24]  692 	mov	dptr,#_g_channel
+      0001DA E0               [24]  693 	movx	a,@dptr
+      0001DB F5 82            [12]  694 	mov	dpl,a
+      0001DD 12r00r3F         [24]  695 	lcall	_uart_send_hex
+                                    696 ;	sniffer_fixed.c:219: uart_puts(" PAN:");
+      0001E0 90r00r16         [24]  697 	mov	dptr,#___str_4
+      0001E3 75 F0 80         [24]  698 	mov	b, #0x80
+      0001E6 12r00rEE         [24]  699 	lcall	_uart_puts
+                                    700 ;	sniffer_fixed.c:220: uart_send_hex16(g_pan_filter);
+      0001E9 90r00r01         [24]  701 	mov	dptr,#_g_pan_filter
+      0001EC E0               [24]  702 	movx	a,@dptr
+      0001ED FC               [12]  703 	mov	r4,a
+      0001EE A3               [24]  704 	inc	dptr
+      0001EF E0               [24]  705 	movx	a,@dptr
+      0001F0 FD               [12]  706 	mov	r5,a
+      0001F1 8C 82            [24]  707 	mov	dpl, r4
+      0001F3 8D 83            [24]  708 	mov	dph, r5
+      0001F5 12r00rC9         [24]  709 	lcall	_uart_send_hex16
+                                    710 ;	sniffer_fixed.c:221: uart_puts(g_raw_mode ? " RAW\r\n" : " FLD\r\n");
+      0001F8 90r00r03         [24]  711 	mov	dptr,#_g_raw_mode
+      0001FB E0               [24]  712 	movx	a,@dptr
+      0001FC 60 06            [24]  713 	jz	00158$
+      0001FE 7Cr1C            [12]  714 	mov	r4,#___str_5
+      000200 7Ds00            [12]  715 	mov	r5,#(___str_5 >> 8)
+      000202 80 04            [24]  716 	sjmp	00159$
+      000204                        717 00158$:
+      000204 7Cr23            [12]  718 	mov	r4,#___str_6
+      000206 7Ds00            [12]  719 	mov	r5,#(___str_6 >> 8)
+      000208                        720 00159$:
+      000208 7B 80            [12]  721 	mov	r3,#0x80
+      00020A 8C 82            [24]  722 	mov	dpl, r4
+      00020C 8D 83            [24]  723 	mov	dph, r5
+      00020E 8B F0            [24]  724 	mov	b, r3
+                                    725 ;	sniffer_fixed.c:222: return;
+      000210 02r00rEE         [24]  726 	ljmp	_uart_puts
+      000213                        727 00118$:
+                                    728 ;	sniffer_fixed.c:225: if (state == 1 && c >= '0' && c <= '9') {
+      000213 BE 01 03         [24]  729 	cjne	r6,#0x01,00353$
+      000216 EE               [12]  730 	mov	a,r6
+      000217 80 01            [24]  731 	sjmp	00354$
+      000219                        732 00353$:
+      000219 E4               [12]  733 	clr	a
+      00021A                        734 00354$:
+      00021A FD               [12]  735 	mov	r5,a
+      00021B 60 19            [24]  736 	jz	00121$
+      00021D BF 30 00         [24]  737 	cjne	r7,#0x30,00356$
+      000220                        738 00356$:
+      000220 40 14            [24]  739 	jc	00121$
+      000222 EF               [12]  740 	mov	a,r7
+      000223 24 C6            [12]  741 	add	a,#0xff - 0x39
+      000225 40 0F            [24]  742 	jc	00121$
+                                    743 ;	sniffer_fixed.c:226: ch_val = ch_val * 10 + (uint8_t)(c - '0');
+      000227 90r00r1D         [24]  744 	mov	dptr,#_uart_check_cmd_ch_val_10000_15
+      00022A E0               [24]  745 	movx	a,@dptr
+      00022B 75 F0 0A         [24]  746 	mov	b,#0x0a
+      00022E A4               [48]  747 	mul	ab
+      00022F FC               [12]  748 	mov	r4,a
+      000230 EF               [12]  749 	mov	a,r7
+      000231 24 D0            [12]  750 	add	a,#0xd0
+      000233 2C               [12]  751 	add	a, r4
+      000234 F0               [24]  752 	movx	@dptr,a
+                                    753 ;	sniffer_fixed.c:227: return;
+      000235 22               [24]  754 	ret
+      000236                        755 00121$:
+                                    756 ;	sniffer_fixed.c:231: if (state == 2 && c != '\r' && c != '\n') {
+      000236 E4               [12]  757 	clr	a
+      000237 BE 02 01         [24]  758 	cjne	r6,#0x02,00359$
+      00023A 04               [12]  759 	inc	a
+      00023B                        760 00359$:
+      00023B FF               [12]  761 	mov	r7,a
+      00023C 70 03            [24]  762 	jnz	00361$
+      00023E 02r02rDF         [24]  763 	ljmp	00139$
+      000241                        764 00361$:
+      000241 90r00r21         [24]  765 	mov	dptr,#_uart_check_cmd_c_10001_16
+      000244 E0               [24]  766 	movx	a,@dptr
+      000245 FE               [12]  767 	mov	r6,a
+      000246 BE 0D 03         [24]  768 	cjne	r6,#0x0d,00362$
+      000249 02r02rDF         [24]  769 	ljmp	00139$
+      00024C                        770 00362$:
+      00024C BE 0A 03         [24]  771 	cjne	r6,#0x0a,00363$
+      00024F 02r02rDF         [24]  772 	ljmp	00139$
+      000252                        773 00363$:
+                                    774 ;	sniffer_fixed.c:233: if (c >= '0' && c <= '9')      d = (uint8_t)(c - '0');
+      000252 BE 30 00         [24]  775 	cjne	r6,#0x30,00364$
+      000255                        776 00364$:
+      000255 40 0E            [24]  777 	jc	00133$
+      000257 EE               [12]  778 	mov	a,r6
+      000258 24 C6            [12]  779 	add	a,#0xff - 0x39
+      00025A 40 09            [24]  780 	jc	00133$
+      00025C EE               [12]  781 	mov	a,r6
+      00025D 24 D0            [12]  782 	add	a,#0xd0
+      00025F 90r00r22         [24]  783 	mov	dptr,#_uart_check_cmd_d_20001_23
+      000262 F0               [24]  784 	movx	@dptr,a
+      000263 80 36            [24]  785 	sjmp	00134$
+      000265                        786 00133$:
+                                    787 ;	sniffer_fixed.c:234: else if (c >= 'a' && c <= 'f') d = (uint8_t)(c - 'a' + 10);
+      000265 90r00r21         [24]  788 	mov	dptr,#_uart_check_cmd_c_10001_16
+      000268 E0               [24]  789 	movx	a,@dptr
+      000269 FE               [12]  790 	mov	r6,a
+      00026A BE 61 00         [24]  791 	cjne	r6,#0x61,00367$
+      00026D                        792 00367$:
+      00026D 40 0E            [24]  793 	jc	00129$
+      00026F EE               [12]  794 	mov	a,r6
+      000270 24 99            [12]  795 	add	a,#0xff - 0x66
+      000272 40 09            [24]  796 	jc	00129$
+      000274 74 A9            [12]  797 	mov	a,#0xa9
+      000276 2E               [12]  798 	add	a, r6
+      000277 90r00r22         [24]  799 	mov	dptr,#_uart_check_cmd_d_20001_23
+      00027A F0               [24]  800 	movx	@dptr,a
+      00027B 80 1E            [24]  801 	sjmp	00134$
+      00027D                        802 00129$:
+                                    803 ;	sniffer_fixed.c:235: else if (c >= 'A' && c <= 'F') d = (uint8_t)(c - 'A' + 10);
+      00027D 90r00r21         [24]  804 	mov	dptr,#_uart_check_cmd_c_10001_16
+      000280 E0               [24]  805 	movx	a,@dptr
+      000281 FE               [12]  806 	mov	r6,a
+      000282 BE 41 00         [24]  807 	cjne	r6,#0x41,00370$
+      000285                        808 00370$:
+      000285 40 0E            [24]  809 	jc	00125$
+      000287 EE               [12]  810 	mov	a,r6
+      000288 24 B9            [12]  811 	add	a,#0xff - 0x46
+      00028A 40 09            [24]  812 	jc	00125$
+      00028C 74 C9            [12]  813 	mov	a,#0xc9
+      00028E 2E               [12]  814 	add	a, r6
+      00028F 90r00r22         [24]  815 	mov	dptr,#_uart_check_cmd_d_20001_23
+      000292 F0               [24]  816 	movx	@dptr,a
+      000293 80 06            [24]  817 	sjmp	00134$
+      000295                        818 00125$:
+                                    819 ;	sniffer_fixed.c:236: else { state = 0; return; }
+      000295 90r00r1C         [24]  820 	mov	dptr,#_uart_check_cmd_state_10000_15
+      000298 E4               [12]  821 	clr	a
+      000299 F0               [24]  822 	movx	@dptr,a
+      00029A 22               [24]  823 	ret
+      00029B                        824 00134$:
+                                    825 ;	sniffer_fixed.c:237: if (pan_nibbles >= 4) { state = 0; uart_puts("ERR PAN (1-4 hex)\r\n"); return; }
+      00029B 90r00r1E         [24]  826 	mov	dptr,#_uart_check_cmd_pan_nibbles_10000_15
+      00029E E0               [24]  827 	movx	a,@dptr
+      00029F FE               [12]  828 	mov	r6,a
+      0002A0 BE 04 00         [24]  829 	cjne	r6,#0x04,00373$
+      0002A3                        830 00373$:
+      0002A3 40 0E            [24]  831 	jc	00137$
+      0002A5 90r00r1C         [24]  832 	mov	dptr,#_uart_check_cmd_state_10000_15
+      0002A8 E4               [12]  833 	clr	a
+      0002A9 F0               [24]  834 	movx	@dptr,a
+      0002AA 90r00r2A         [24]  835 	mov	dptr,#___str_7
+      0002AD 75 F0 80         [24]  836 	mov	b, #0x80
+      0002B0 02r00rEE         [24]  837 	ljmp	_uart_puts
+      0002B3                        838 00137$:
+                                    839 ;	sniffer_fixed.c:238: pan_nibbles++;
+      0002B3 90r00r1E         [24]  840 	mov	dptr,#_uart_check_cmd_pan_nibbles_10000_15
+      0002B6 EE               [12]  841 	mov	a,r6
+      0002B7 04               [12]  842 	inc	a
+      0002B8 F0               [24]  843 	movx	@dptr,a
+                                    844 ;	sniffer_fixed.c:239: pan_val = (pan_val << 4) | d;
+      0002B9 90r00r1F         [24]  845 	mov	dptr,#_uart_check_cmd_pan_val_10000_15
+      0002BC E0               [24]  846 	movx	a,@dptr
+      0002BD FC               [12]  847 	mov	r4,a
+      0002BE A3               [24]  848 	inc	dptr
+      0002BF E0               [24]  849 	movx	a,@dptr
+      0002C0 C4               [12]  850 	swap	a
+      0002C1 54 F0            [12]  851 	anl	a,#0xf0
+      0002C3 CC               [12]  852 	xch	a,r4
+      0002C4 C4               [12]  853 	swap	a
+      0002C5 CC               [12]  854 	xch	a,r4
+      0002C6 6C               [12]  855 	xrl	a,r4
+      0002C7 CC               [12]  856 	xch	a,r4
+      0002C8 54 F0            [12]  857 	anl	a,#0xf0
+      0002CA CC               [12]  858 	xch	a,r4
+      0002CB 6C               [12]  859 	xrl	a,r4
+      0002CC FE               [12]  860 	mov	r6,a
+      0002CD 90r00r22         [24]  861 	mov	dptr,#_uart_check_cmd_d_20001_23
+      0002D0 E0               [24]  862 	movx	a,@dptr
+      0002D1 FA               [12]  863 	mov	r2,a
+      0002D2 7B 00            [12]  864 	mov	r3,#0x00
+      0002D4 90r00r1F         [24]  865 	mov	dptr,#_uart_check_cmd_pan_val_10000_15
+      0002D7 EA               [12]  866 	mov	a,r2
+      0002D8 4C               [12]  867 	orl	a,r4
+      0002D9 F0               [24]  868 	movx	@dptr,a
+      0002DA EB               [12]  869 	mov	a,r3
+      0002DB 4E               [12]  870 	orl	a,r6
+      0002DC A3               [24]  871 	inc	dptr
+      0002DD F0               [24]  872 	movx	@dptr,a
+                                    873 ;	sniffer_fixed.c:240: return;
+      0002DE 22               [24]  874 	ret
+      0002DF                        875 00139$:
+                                    876 ;	sniffer_fixed.c:243: if (state == 1 && (c == '\r' || c == '\n')) {
+      0002DF ED               [12]  877 	mov	a,r5
+      0002E0 60 4A            [24]  878 	jz	00147$
+      0002E2 90r00r21         [24]  879 	mov	dptr,#_uart_check_cmd_c_10001_16
+      0002E5 E0               [24]  880 	movx	a,@dptr
+      0002E6 FE               [12]  881 	mov	r6,a
+      0002E7 BE 0D 02         [24]  882 	cjne	r6,#0x0d,00376$
+      0002EA 80 03            [24]  883 	sjmp	00146$
+      0002EC                        884 00376$:
+      0002EC BE 0A 3D         [24]  885 	cjne	r6,#0x0a,00147$
+      0002EF                        886 00146$:
+                                    887 ;	sniffer_fixed.c:244: state = 0;
+      0002EF 90r00r1C         [24]  888 	mov	dptr,#_uart_check_cmd_state_10000_15
+      0002F2 E4               [12]  889 	clr	a
+      0002F3 F0               [24]  890 	movx	@dptr,a
+                                    891 ;	sniffer_fixed.c:245: if (ch_val >= 11 && ch_val <= 26) {
+      0002F4 90r00r1D         [24]  892 	mov	dptr,#_uart_check_cmd_ch_val_10000_15
+      0002F7 E0               [24]  893 	movx	a,@dptr
+      0002F8 FE               [12]  894 	mov	r6,a
+      0002F9 BE 0B 00         [24]  895 	cjne	r6,#0x0b,00379$
+      0002FC                        896 00379$:
+      0002FC 40 25            [24]  897 	jc	00143$
+      0002FE EE               [12]  898 	mov	a,r6
+      0002FF 24 E5            [12]  899 	add	a,#0xff - 0x1a
+      000301 40 20            [24]  900 	jc	00143$
+                                    901 ;	sniffer_fixed.c:246: radio_set_channel(ch_val);
+      000303 8E 82            [24]  902 	mov	dpl, r6
+      000305 12r03r87         [24]  903 	lcall	_radio_set_channel
+                                    904 ;	sniffer_fixed.c:247: uart_puts("CH SET:");
+      000308 90r00r3E         [24]  905 	mov	dptr,#___str_8
+      00030B 75 F0 80         [24]  906 	mov	b, #0x80
+      00030E 12r00rEE         [24]  907 	lcall	_uart_puts
+                                    908 ;	sniffer_fixed.c:248: uart_send_hex(ch_val);
+      000311 90r00r1D         [24]  909 	mov	dptr,#_uart_check_cmd_ch_val_10000_15
+      000314 E0               [24]  910 	movx	a,@dptr
+      000315 F5 82            [12]  911 	mov	dpl,a
+      000317 12r00r3F         [24]  912 	lcall	_uart_send_hex
+                                    913 ;	sniffer_fixed.c:249: uart_puts("\r\n");
+      00031A 90r00r46         [24]  914 	mov	dptr,#___str_9
+      00031D 75 F0 80         [24]  915 	mov	b, #0x80
+      000320 02r00rEE         [24]  916 	ljmp	_uart_puts
+      000323                        917 00143$:
+                                    918 ;	sniffer_fixed.c:251: uart_puts("ERR CH (11-26)\r\n");
+      000323 90r00r49         [24]  919 	mov	dptr,#___str_10
+      000326 75 F0 80         [24]  920 	mov	b, #0x80
+                                    921 ;	sniffer_fixed.c:253: return;
+      000329 02r00rEE         [24]  922 	ljmp	_uart_puts
+      00032C                        923 00147$:
+                                    924 ;	sniffer_fixed.c:255: if (state == 2 && (c == '\r' || c == '\n')) {
+      00032C EF               [12]  925 	mov	a,r7
+      00032D 60 52            [24]  926 	jz	00153$
+      00032F 90r00r21         [24]  927 	mov	dptr,#_uart_check_cmd_c_10001_16
+      000332 E0               [24]  928 	movx	a,@dptr
+      000333 FF               [12]  929 	mov	r7,a
+      000334 BF 0D 02         [24]  930 	cjne	r7,#0x0d,00383$
+      000337 80 03            [24]  931 	sjmp	00152$
+      000339                        932 00383$:
+      000339 BF 0A 45         [24]  933 	cjne	r7,#0x0a,00153$
+      00033C                        934 00152$:
+                                    935 ;	sniffer_fixed.c:256: state = 0;
+      00033C 90r00r1C         [24]  936 	mov	dptr,#_uart_check_cmd_state_10000_15
+      00033F E4               [12]  937 	clr	a
+      000340 F0               [24]  938 	movx	@dptr,a
+                                    939 ;	sniffer_fixed.c:257: if (pan_nibbles == 0) {
+      000341 90r00r1E         [24]  940 	mov	dptr,#_uart_check_cmd_pan_nibbles_10000_15
+      000344 E0               [24]  941 	movx	a,@dptr
+      000345 70 09            [24]  942 	jnz	00151$
+                                    943 ;	sniffer_fixed.c:258: uart_puts("ERR PAN (1-4 hex)\r\n");
+      000347 90r00r2A         [24]  944 	mov	dptr,#___str_7
+      00034A 75 F0 80         [24]  945 	mov	b, #0x80
+                                    946 ;	sniffer_fixed.c:259: return;
+      00034D 02r00rEE         [24]  947 	ljmp	_uart_puts
+      000350                        948 00151$:
+                                    949 ;	sniffer_fixed.c:261: g_pan_filter = pan_val;
+      000350 90r00r1F         [24]  950 	mov	dptr,#_uart_check_cmd_pan_val_10000_15
+      000353 E0               [24]  951 	movx	a,@dptr
+      000354 FE               [12]  952 	mov	r6,a
+      000355 A3               [24]  953 	inc	dptr
+      000356 E0               [24]  954 	movx	a,@dptr
+      000357 FF               [12]  955 	mov	r7,a
+      000358 90r00r01         [24]  956 	mov	dptr,#_g_pan_filter
+      00035B EE               [12]  957 	mov	a,r6
+      00035C F0               [24]  958 	movx	@dptr,a
+      00035D EF               [12]  959 	mov	a,r7
+      00035E A3               [24]  960 	inc	dptr
+      00035F F0               [24]  961 	movx	@dptr,a
+                                    962 ;	sniffer_fixed.c:262: uart_puts("PAN SET:");
+      000360 90r00r5A         [24]  963 	mov	dptr,#___str_11
+      000363 75 F0 80         [24]  964 	mov	b, #0x80
+      000366 12r00rEE         [24]  965 	lcall	_uart_puts
+                                    966 ;	sniffer_fixed.c:263: uart_send_hex16(pan_val);
+      000369 90r00r1F         [24]  967 	mov	dptr,#_uart_check_cmd_pan_val_10000_15
+      00036C E0               [24]  968 	movx	a,@dptr
+      00036D FE               [12]  969 	mov	r6,a
+      00036E A3               [24]  970 	inc	dptr
+      00036F E0               [24]  971 	movx	a,@dptr
+      000370 FF               [12]  972 	mov	r7,a
+      000371 8E 82            [24]  973 	mov	dpl, r6
+      000373 8F 83            [24]  974 	mov	dph, r7
+      000375 12r00rC9         [24]  975 	lcall	_uart_send_hex16
+                                    976 ;	sniffer_fixed.c:264: uart_puts("\r\n");
+      000378 90r00r46         [24]  977 	mov	dptr,#___str_9
+      00037B 75 F0 80         [24]  978 	mov	b, #0x80
+                                    979 ;	sniffer_fixed.c:265: return;
+      00037E 02r00rEE         [24]  980 	ljmp	_uart_puts
+      000381                        981 00153$:
+                                    982 ;	sniffer_fixed.c:267: state = 0;
+      000381 90r00r1C         [24]  983 	mov	dptr,#_uart_check_cmd_state_10000_15
+      000384 E4               [12]  984 	clr	a
+      000385 F0               [24]  985 	movx	@dptr,a
+                                    986 ;	sniffer_fixed.c:268: }
+      000386 22               [24]  987 	ret
+                                    988 ;------------------------------------------------------------
+                                    989 ;Allocation info for local variables in function 'radio_set_channel'
+                                    990 ;------------------------------------------------------------
+                                    991 ;ch            Allocated with name '_radio_set_channel_ch_10000_31'
+                                    992 ;------------------------------------------------------------
+                                    993 ;	sniffer_fixed.c:271: void radio_set_channel(uint8_t ch) {
+                                    994 ;	-----------------------------------------
+                                    995 ;	 function radio_set_channel
+                                    996 ;	-----------------------------------------
+      000387                        997 _radio_set_channel:
+      000387 E5 82            [12]  998 	mov	a,dpl
+      000389 90r00r23         [24]  999 	mov	dptr,#_radio_set_channel_ch_10000_31
+      00038C F0               [24] 1000 	movx	@dptr,a
+                                   1001 ;	sniffer_fixed.c:272: if (ch < 11 || ch > 26) return;
+      00038D E0               [24] 1002 	movx	a,@dptr
+      00038E FF               [12] 1003 	mov	r7,a
+      00038F BF 0B 00         [24] 1004 	cjne	r7,#0x0b,00112$
+      000392                       1005 00112$:
+      000392 40 05            [24] 1006 	jc	00101$
+      000394 EF               [12] 1007 	mov	a,r7
+      000395 24 E5            [12] 1008 	add	a,#0xff - 0x1a
+      000397 50 01            [24] 1009 	jnc	00102$
+      000399                       1010 00101$:
+      000399 22               [24] 1011 	ret
+      00039A                       1012 00102$:
+                                   1013 ;	sniffer_fixed.c:273: g_channel = ch;
+      00039A 90r00r00         [24] 1014 	mov	dptr,#_g_channel
+      00039D EF               [12] 1015 	mov	a,r7
+      00039E F0               [24] 1016 	movx	@dptr,a
+                                   1017 ;	sniffer_fixed.c:274: RFST = ISRFOFF;
+      00039F 75 E1 EF         [24] 1018 	mov	_RFST,#0xef
+                                   1019 ;	sniffer_fixed.c:276: FREQCTRL = 11 + 5 * (ch - 11);
+      0003A2 EF               [12] 1020 	mov	a,r7
+      0003A3 24 F5            [12] 1021 	add	a,#0xf5
+      0003A5 75 F0 05         [24] 1022 	mov	b,#0x05
+      0003A8 A4               [48] 1023 	mul	ab
+      0003A9 24 0B            [12] 1024 	add	a, #0x0b
+      0003AB 90 61 8F         [24] 1025 	mov	dptr,#0x618f
+      0003AE F0               [24] 1026 	movx	@dptr,a
+                                   1027 ;	sniffer_fixed.c:277: RFST = ISFLUSHRX;
+      0003AF 75 E1 ED         [24] 1028 	mov	_RFST,#0xed
+                                   1029 ;	sniffer_fixed.c:278: RFST = ISRXON;
+      0003B2 75 E1 E3         [24] 1030 	mov	_RFST,#0xe3
+                                   1031 ;	sniffer_fixed.c:279: }
+      0003B5 22               [24] 1032 	ret
+                                   1033 ;------------------------------------------------------------
+                                   1034 ;Allocation info for local variables in function 'radio_sniffer_init'
+                                   1035 ;------------------------------------------------------------
+                                   1036 ;	sniffer_fixed.c:281: void radio_sniffer_init(void) {
+                                   1037 ;	-----------------------------------------
+                                   1038 ;	 function radio_sniffer_init
+                                   1039 ;	-----------------------------------------
+      0003B6                       1040 _radio_sniffer_init:
+                                   1041 ;	sniffer_fixed.c:282: FRMCTRL0 = 0x40;   /* только AUTOCRC: в FIFO после кадра RSSI + crc_ok|LQI */
+      0003B6 90 61 89         [24] 1042 	mov	dptr,#0x6189
+      0003B9 74 40            [12] 1043 	mov	a,#0x40
+      0003BB F0               [24] 1044 	movx	@dptr,a
+                                   1045 ;	sniffer_fixed.c:283: AGCCTRL1 = 0x15;
+      0003BC 90 61 B2         [24] 1046 	mov	dptr,#0x61b2
+      0003BF 74 15            [12] 1047 	mov	a,#0x15
+      0003C1 F0               [24] 1048 	movx	@dptr,a
+                                   1049 ;	sniffer_fixed.c:284: FSCAL1 = 0x00;
+      0003C2 90 61 AE         [24] 1050 	mov	dptr,#0x61ae
+      0003C5 E4               [12] 1051 	clr	a
+      0003C6 F0               [24] 1052 	movx	@dptr,a
+                                   1053 ;	sniffer_fixed.c:288: FRMFILT0 = 0x00;
+      0003C7 90 61 80         [24] 1054 	mov	dptr,#0x6180
+      0003CA F0               [24] 1055 	movx	@dptr,a
+                                   1056 ;	sniffer_fixed.c:289: FRMFILT1 = 0x00;
+      0003CB A3               [24] 1057 	inc	dptr
+      0003CC F0               [24] 1058 	movx	@dptr,a
+                                   1059 ;	sniffer_fixed.c:290: RFST = ISFLUSHRX;
+      0003CD 75 E1 ED         [24] 1060 	mov	_RFST,#0xed
+                                   1061 ;	sniffer_fixed.c:291: radio_set_channel(g_channel);
+      0003D0 90r00r00         [24] 1062 	mov	dptr,#_g_channel
+      0003D3 E0               [24] 1063 	movx	a,@dptr
+      0003D4 F5 82            [12] 1064 	mov	dpl,a
+                                   1065 ;	sniffer_fixed.c:292: }
+      0003D6 02r03r87         [24] 1066 	ljmp	_radio_set_channel
+                                   1067 ;------------------------------------------------------------
+                                   1068 ;Allocation info for local variables in function 'pan_pass_filter'
+                                   1069 ;------------------------------------------------------------
+                                   1070 ;len           Allocated with name '_pan_pass_filter_PARM_2'
+                                   1071 ;b             Allocated with name '_pan_pass_filter_b_10000_35'
+                                   1072 ;fcf           Allocated with name '_pan_pass_filter_fcf_10001_37'
+                                   1073 ;dst_mode      Allocated with name '_pan_pass_filter_dst_mode_10001_37'
+                                   1074 ;src_mode      Allocated with name '_pan_pass_filter_src_mode_10001_37'
+                                   1075 ;pan_comp      Allocated with name '_pan_pass_filter_pan_comp_10001_37'
+                                   1076 ;o             Allocated with name '_pan_pass_filter_o_10002_38'
+                                   1077 ;dst_pan       Allocated with name '_pan_pass_filter_dst_pan_20002_39'
+                                   1078 ;src_pan       Allocated with name '_pan_pass_filter_src_pan_20002_40'
+                                   1079 ;sloc0         Allocated with name '_pan_pass_filter_sloc0_1_0'
+                                   1080 ;sloc1         Allocated with name '_pan_pass_filter_sloc1_1_0'
+                                   1081 ;sloc2         Allocated with name '_pan_pass_filter_sloc2_1_0'
+                                   1082 ;------------------------------------------------------------
+                                   1083 ;	sniffer_fixed.c:296: static uint8_t pan_pass_filter(const uint8_t *b, uint8_t len) {
+                                   1084 ;	-----------------------------------------
+                                   1085 ;	 function pan_pass_filter
+                                   1086 ;	-----------------------------------------
+      0003D9                       1087 _pan_pass_filter:
+      0003D9 AF F0            [24] 1088 	mov	r7,b
+      0003DB AE 83            [24] 1089 	mov	r6,dph
+      0003DD E5 82            [12] 1090 	mov	a,dpl
+      0003DF 90r00r25         [24] 1091 	mov	dptr,#_pan_pass_filter_b_10000_35
+      0003E2 F0               [24] 1092 	movx	@dptr,a
+      0003E3 EE               [12] 1093 	mov	a,r6
+      0003E4 A3               [24] 1094 	inc	dptr
+      0003E5 F0               [24] 1095 	movx	@dptr,a
+      0003E6 EF               [12] 1096 	mov	a,r7
+      0003E7 A3               [24] 1097 	inc	dptr
+      0003E8 F0               [24] 1098 	movx	@dptr,a
+                                   1099 ;	sniffer_fixed.c:297: if (g_pan_filter == PAN_BROADCAST) return 1; /* promiscuous */
+      0003E9 90r00r01         [24] 1100 	mov	dptr,#_g_pan_filter
+      0003EC E0               [24] 1101 	movx	a,@dptr
+      0003ED FE               [12] 1102 	mov	r6,a
+      0003EE A3               [24] 1103 	inc	dptr
+      0003EF E0               [24] 1104 	movx	a,@dptr
+      0003F0 FF               [12] 1105 	mov	r7,a
+      0003F1 8E 04            [24] 1106 	mov	ar4,r6
+      0003F3 8F 05            [24] 1107 	mov	ar5,r7
+      0003F5 BC FF 07         [24] 1108 	cjne	r4,#0xff,00102$
+      0003F8 BD FF 04         [24] 1109 	cjne	r5,#0xff,00102$
+      0003FB 75 82 01         [24] 1110 	mov	dpl, #0x01
+      0003FE 22               [24] 1111 	ret
+      0003FF                       1112 00102$:
+                                   1113 ;	sniffer_fixed.c:298: if (len < 10) return 1;                      /* короткий/ACK - не атрибутируем */
+      0003FF 90r00r24         [24] 1114 	mov	dptr,#_pan_pass_filter_PARM_2
+      000402 E0               [24] 1115 	movx	a,@dptr
+      000403 FD               [12] 1116 	mov	r5,a
+      000404 BD 0A 00         [24] 1117 	cjne	r5,#0x0a,00184$
+      000407                       1118 00184$:
+      000407 50 04            [24] 1119 	jnc	00104$
+      000409 75 82 01         [24] 1120 	mov	dpl, #0x01
+      00040C 22               [24] 1121 	ret
+      00040D                       1122 00104$:
+                                   1123 ;	sniffer_fixed.c:300: uint16_t fcf = (uint16_t)b[0] | ((uint16_t)b[1] << 8);
+      00040D 90r00r25         [24] 1124 	mov	dptr,#_pan_pass_filter_b_10000_35
+      000410 E0               [24] 1125 	movx	a,@dptr
+      000411 FB               [12] 1126 	mov	r3,a
+      000412 A3               [24] 1127 	inc	dptr
+      000413 E0               [24] 1128 	movx	a,@dptr
+      000414 FC               [12] 1129 	mov	r4,a
+      000415 A3               [24] 1130 	inc	dptr
+      000416 E0               [24] 1131 	movx	a,@dptr
+      000417 FD               [12] 1132 	mov	r5,a
+      000418 8B 82            [24] 1133 	mov	dpl,r3
+      00041A 8C 83            [24] 1134 	mov	dph,r4
+      00041C 8D F0            [24] 1135 	mov	b,r5
+      00041E 12r00r00         [24] 1136 	lcall	__gptrget
+      000421 F9               [12] 1137 	mov	r1,a
+      000422 7A 00            [12] 1138 	mov	r2,#0x00
+      000424 0B               [12] 1139 	inc	r3
+      000425 BB 00 01         [24] 1140 	cjne	r3,#0x00,00186$
+      000428 0C               [12] 1141 	inc	r4
+      000429                       1142 00186$:
+      000429 8B 82            [24] 1143 	mov	dpl,r3
+      00042B 8C 83            [24] 1144 	mov	dph,r4
+      00042D 8D F0            [24] 1145 	mov	b,r5
+      00042F 12r00r00         [24] 1146 	lcall	__gptrget
+      000432 FD               [12] 1147 	mov	r5,a
+      000433 E4               [12] 1148 	clr	a
+      000434 42 01            [12] 1149 	orl	ar1,a
+      000436 ED               [12] 1150 	mov	a,r5
+      000437 42 02            [12] 1151 	orl	ar2,a
+                                   1152 ;	sniffer_fixed.c:301: uint8_t dst_mode   = (fcf >> 10) & 0x03;
+      000439 EA               [12] 1153 	mov	a,r2
+      00043A 03               [12] 1154 	rr	a
+      00043B 03               [12] 1155 	rr	a
+      00043C 54 3F            [12] 1156 	anl	a,#0x3f
+      00043E FC               [12] 1157 	mov	r4,a
+      00043F 74 03            [12] 1158 	mov	a,#0x03
+      000441 5C               [12] 1159 	anl	a,r4
+      000442 FD               [12] 1160 	mov	r5,a
+                                   1161 ;	sniffer_fixed.c:302: uint8_t src_mode   = (fcf >> 14) & 0x03;
+      000443 EA               [12] 1162 	mov	a,r2
+      000444 23               [12] 1163 	rl	a
+      000445 23               [12] 1164 	rl	a
+      000446 54 03            [12] 1165 	anl	a,#0x03
+      000448 FB               [12] 1166 	mov	r3,a
+      000449 74 03            [12] 1167 	mov	a,#0x03
+      00044B 5B               [12] 1168 	anl	a,r3
+      00044C F5*00            [12] 1169 	mov	_pan_pass_filter_sloc0_1_0,a
+                                   1170 ;	sniffer_fixed.c:303: uint8_t pan_comp   = (fcf >> 6) & 0x01;
+      00044E E9               [12] 1171 	mov	a,r1
+      00044F 23               [12] 1172 	rl	a
+      000450 23               [12] 1173 	rl	a
+      000451 54 01            [12] 1174 	anl	a,#0x01
+      000453 FB               [12] 1175 	mov	r3,a
+                                   1176 ;	sniffer_fixed.c:305: if (dst_mode == 0 && src_mode == 0) return 0; /* без адресов - чужой ACK и т.п. */
+      000454 ED               [12] 1177 	mov	a,r5
+      000455 70 07            [24] 1178 	jnz	00106$
+      000457 E5*00            [12] 1179 	mov	a,_pan_pass_filter_sloc0_1_0
+      000459 70 03            [24] 1180 	jnz	00106$
+      00045B F5 82            [12] 1181 	mov	dpl,a
+      00045D 22               [24] 1182 	ret
+      00045E                       1183 00106$:
+                                   1184 ;	sniffer_fixed.c:307: uint8_t o = 3;
+      00045E 90r00r28         [24] 1185 	mov	dptr,#_pan_pass_filter_o_10002_38
+      000461 74 03            [12] 1186 	mov	a,#0x03
+      000463 F0               [24] 1187 	movx	@dptr,a
+                                   1188 ;	sniffer_fixed.c:308: if (dst_mode) {
+      000464 ED               [12] 1189 	mov	a,r5
+      000465 60 66            [24] 1190 	jz	00111$
+                                   1191 ;	sniffer_fixed.c:309: uint16_t dst_pan = (uint16_t)b[o] | ((uint16_t)b[o + 1] << 8);
+      000467 C0 03            [24] 1192 	push	ar3
+      000469 90r00r25         [24] 1193 	mov	dptr,#_pan_pass_filter_b_10000_35
+      00046C E0               [24] 1194 	movx	a,@dptr
+      00046D F5*01            [12] 1195 	mov	_pan_pass_filter_sloc1_1_0,a
+      00046F A3               [24] 1196 	inc	dptr
+      000470 E0               [24] 1197 	movx	a,@dptr
+      000471 F5*02            [12] 1198 	mov	(_pan_pass_filter_sloc1_1_0 + 1),a
+      000473 A3               [24] 1199 	inc	dptr
+      000474 E0               [24] 1200 	movx	a,@dptr
+      000475 F5*03            [12] 1201 	mov	(_pan_pass_filter_sloc1_1_0 + 2),a
+      000477 74 03            [12] 1202 	mov	a,#0x03
+      000479 25*01            [12] 1203 	add	a, _pan_pass_filter_sloc1_1_0
+      00047B FA               [12] 1204 	mov	r2,a
+      00047C E4               [12] 1205 	clr	a
+      00047D 35*02            [12] 1206 	addc	a, (_pan_pass_filter_sloc1_1_0 + 1)
+      00047F FB               [12] 1207 	mov	r3,a
+      000480 AC*03            [24] 1208 	mov	r4,(_pan_pass_filter_sloc1_1_0 + 2)
+      000482 8A 82            [24] 1209 	mov	dpl,r2
+      000484 8B 83            [24] 1210 	mov	dph,r3
+      000486 8C F0            [24] 1211 	mov	b,r4
+      000488 12r00r00         [24] 1212 	lcall	__gptrget
+      00048B FA               [12] 1213 	mov	r2,a
+      00048C 7C 00            [12] 1214 	mov	r4,#0x00
+      00048E 74 04            [12] 1215 	mov	a,#0x04
+      000490 25*01            [12] 1216 	add	a, _pan_pass_filter_sloc1_1_0
+      000492 F8               [12] 1217 	mov	r0,a
+      000493 E4               [12] 1218 	clr	a
+      000494 35*02            [12] 1219 	addc	a, (_pan_pass_filter_sloc1_1_0 + 1)
+      000496 F9               [12] 1220 	mov	r1,a
+      000497 AB*03            [24] 1221 	mov	r3,(_pan_pass_filter_sloc1_1_0 + 2)
+      000499 88 82            [24] 1222 	mov	dpl,r0
+      00049B 89 83            [24] 1223 	mov	dph,r1
+      00049D 8B F0            [24] 1224 	mov	b,r3
+      00049F 12r00r00         [24] 1225 	lcall	__gptrget
+      0004A2 FB               [12] 1226 	mov	r3,a
+      0004A3 E4               [12] 1227 	clr	a
+      0004A4 42 02            [12] 1228 	orl	ar2,a
+      0004A6 EB               [12] 1229 	mov	a,r3
+      0004A7 42 04            [12] 1230 	orl	ar4,a
+                                   1231 ;	sniffer_fixed.c:310: if (dst_pan == g_pan_filter) return 1;
+      0004A9 EA               [12] 1232 	mov	a,r2
+      0004AA B5 06 06         [24] 1233 	cjne	a,ar6,00190$
+      0004AD EC               [12] 1234 	mov	a,r4
+      0004AE B5 07 02         [24] 1235 	cjne	a,ar7,00190$
+      0004B1 80 04            [24] 1236 	sjmp	00191$
+      0004B3                       1237 00190$:
+      0004B3 D0 03            [24] 1238 	pop	ar3
+      0004B5 80 06            [24] 1239 	sjmp	00109$
+      0004B7                       1240 00191$:
+      0004B7 D0 03            [24] 1241 	pop	ar3
+      0004B9 75 82 01         [24] 1242 	mov	dpl, #0x01
+      0004BC 22               [24] 1243 	ret
+      0004BD                       1244 00109$:
+                                   1245 ;	sniffer_fixed.c:312: o += (dst_mode == 2) ? 2 : 8;
+      0004BD BD 02 04         [24] 1246 	cjne	r5,#0x02,00120$
+      0004C0 7C 02            [12] 1247 	mov	r4,#0x02
+      0004C2 80 02            [24] 1248 	sjmp	00121$
+      0004C4                       1249 00120$:
+      0004C4 7C 08            [12] 1250 	mov	r4,#0x08
+      0004C6                       1251 00121$:
+      0004C6 90r00r28         [24] 1252 	mov	dptr,#_pan_pass_filter_o_10002_38
+      0004C9 74 05            [12] 1253 	mov	a,#0x05
+      0004CB 2C               [12] 1254 	add	a, r4
+      0004CC F0               [24] 1255 	movx	@dptr,a
+      0004CD                       1256 00111$:
+                                   1257 ;	sniffer_fixed.c:314: if (src_mode && !(dst_mode && pan_comp)) {
+      0004CD E5*00            [12] 1258 	mov	a,_pan_pass_filter_sloc0_1_0
+      0004CF 60 57            [24] 1259 	jz	00115$
+      0004D1 ED               [12] 1260 	mov	a,r5
+      0004D2 60 03            [24] 1261 	jz	00114$
+      0004D4 EB               [12] 1262 	mov	a,r3
+      0004D5 70 51            [24] 1263 	jnz	00115$
+      0004D7                       1264 00114$:
+                                   1265 ;	sniffer_fixed.c:315: uint16_t src_pan = (uint16_t)b[o] | ((uint16_t)b[o + 1] << 8);
+      0004D7 90r00r25         [24] 1266 	mov	dptr,#_pan_pass_filter_b_10000_35
+      0004DA E0               [24] 1267 	movx	a,@dptr
+      0004DB FB               [12] 1268 	mov	r3,a
+      0004DC A3               [24] 1269 	inc	dptr
+      0004DD E0               [24] 1270 	movx	a,@dptr
+      0004DE FC               [12] 1271 	mov	r4,a
+      0004DF A3               [24] 1272 	inc	dptr
+      0004E0 E0               [24] 1273 	movx	a,@dptr
+      0004E1 FD               [12] 1274 	mov	r5,a
+      0004E2 90r00r28         [24] 1275 	mov	dptr,#_pan_pass_filter_o_10002_38
+      0004E5 E0               [24] 1276 	movx	a,@dptr
+      0004E6 F5*01            [12] 1277 	mov	_pan_pass_filter_sloc1_1_0,a
+      0004E8 2B               [12] 1278 	add	a, r3
+      0004E9 F8               [12] 1279 	mov	r0,a
+      0004EA E4               [12] 1280 	clr	a
+      0004EB 3C               [12] 1281 	addc	a, r4
+      0004EC F9               [12] 1282 	mov	r1,a
+      0004ED 8D 02            [24] 1283 	mov	ar2,r5
+      0004EF 88 82            [24] 1284 	mov	dpl,r0
+      0004F1 89 83            [24] 1285 	mov	dph,r1
+      0004F3 8A F0            [24] 1286 	mov	b,r2
+      0004F5 12r00r00         [24] 1287 	lcall	__gptrget
+      0004F8 F5*04            [12] 1288 	mov	_pan_pass_filter_sloc2_1_0, a
+      0004FA 75*05 00         [24] 1289 	mov	(_pan_pass_filter_sloc2_1_0 + 1),#0x00
+      0004FD A9*01            [24] 1290 	mov	r1,_pan_pass_filter_sloc1_1_0
+      0004FF 7A 00            [12] 1291 	mov	r2,#0x00
+      000501 09               [12] 1292 	inc	r1
+      000502 B9 00 01         [24] 1293 	cjne	r1,#0x00,00197$
+      000505 0A               [12] 1294 	inc	r2
+      000506                       1295 00197$:
+      000506 E9               [12] 1296 	mov	a,r1
+      000507 2B               [12] 1297 	add	a, r3
+      000508 FB               [12] 1298 	mov	r3,a
+      000509 EA               [12] 1299 	mov	a,r2
+      00050A 3C               [12] 1300 	addc	a, r4
+      00050B FC               [12] 1301 	mov	r4,a
+      00050C 8B 82            [24] 1302 	mov	dpl,r3
+      00050E 8C 83            [24] 1303 	mov	dph,r4
+      000510 8D F0            [24] 1304 	mov	b,r5
+      000512 12r00r00         [24] 1305 	lcall	__gptrget
+      000515 FD               [12] 1306 	mov	r5,a
+      000516 7B 00            [12] 1307 	mov	r3,#0x00
+      000518 E5*04            [12] 1308 	mov	a,_pan_pass_filter_sloc2_1_0
+      00051A 42 03            [12] 1309 	orl	ar3,a
+                                   1310 ;	sniffer_fixed.c:316: if (src_pan == g_pan_filter) return 1;
+      00051C EB               [12] 1311 	mov	a,r3
+      00051D B5 06 08         [24] 1312 	cjne	a,ar6,00115$
+      000520 ED               [12] 1313 	mov	a,r5
+      000521 B5 07 04         [24] 1314 	cjne	a,ar7,00115$
+      000524 75 82 01         [24] 1315 	mov	dpl, #0x01
+      000527 22               [24] 1316 	ret
+      000528                       1317 00115$:
+                                   1318 ;	sniffer_fixed.c:318: return 0;
+      000528 75 82 00         [24] 1319 	mov	dpl, #0x00
+                                   1320 ;	sniffer_fixed.c:319: }
+      00052B 22               [24] 1321 	ret
+                                   1322 ;------------------------------------------------------------
+                                   1323 ;Allocation info for local variables in function 'rferr_check'
+                                   1324 ;------------------------------------------------------------
+                                   1325 ;	sniffer_fixed.c:327: void rferr_check(void) {
+                                   1326 ;	-----------------------------------------
+                                   1327 ;	 function rferr_check
+                                   1328 ;	-----------------------------------------
+      00052C                       1329 _rferr_check:
+                                   1330 ;	sniffer_fixed.c:328: if (RFERRF & 0x0C) {             /* RXOVERF | RXUNDERF */
+      00052C E5 BF            [12] 1331 	mov	a,_RFERRF
+      00052E 54 0C            [12] 1332 	anl	a,#0x0c
+      000530 60 06            [24] 1333 	jz	00103$
+                                   1334 ;	sniffer_fixed.c:329: RFST = ISFLUSHRX;
+      000532 75 E1 ED         [24] 1335 	mov	_RFST,#0xed
+                                   1336 ;	sniffer_fixed.c:330: RFST = ISRXON;
+      000535 75 E1 E3         [24] 1337 	mov	_RFST,#0xe3
+      000538                       1338 00103$:
+                                   1339 ;	sniffer_fixed.c:332: }
+      000538 22               [24] 1340 	ret
+                                   1341 ;------------------------------------------------------------
+                                   1342 ;Allocation info for local variables in function 'handle_packet'
+                                   1343 ;------------------------------------------------------------
+                                   1344 ;sloc0         Allocated with name '_handle_packet_sloc0_1_0'
+                                   1345 ;sloc1         Allocated with name '_handle_packet_sloc1_1_0'
+                                   1346 ;sloc2         Allocated with name '_handle_packet_sloc2_1_0'
+                                   1347 ;pkt_len       Allocated with name '_handle_packet_pkt_len_10000_45'
+                                   1348 ;i             Allocated with name '_handle_packet_i_10000_45'
+                                   1349 ;mpdu_len      Allocated with name '_handle_packet_mpdu_len_10000_45'
+                                   1350 ;pkt_buf       Allocated with name '_handle_packet_pkt_buf_10000_45'
+                                   1351 ;rssi          Allocated with name '_handle_packet_rssi_10000_45'
+                                   1352 ;crc_lqi       Allocated with name '_handle_packet_crc_lqi_10000_45'
+                                   1353 ;fcf           Allocated with name '_handle_packet_fcf_10001_52'
+                                   1354 ;seq           Allocated with name '_handle_packet_seq_10001_52'
+                                   1355 ;dst_mode      Allocated with name '_handle_packet_dst_mode_10001_52'
+                                   1356 ;src_mode      Allocated with name '_handle_packet_src_mode_10001_52'
+                                   1357 ;pan_comp      Allocated with name '_handle_packet_pan_comp_10001_52'
+                                   1358 ;dst_offset    Allocated with name '_handle_packet_dst_offset_10002_53'
+                                   1359 ;------------------------------------------------------------
+                                   1360 ;	sniffer_fixed.c:335: void handle_packet(void) {
+                                   1361 ;	-----------------------------------------
+                                   1362 ;	 function handle_packet
+                                   1363 ;	-----------------------------------------
+      000539                       1364 _handle_packet:
+                                   1365 ;	sniffer_fixed.c:347: pkt_len = RFD & 0x7F;         /* бит 7 длины - don't care */
+      000539 E5 D9            [12] 1366 	mov	a,_RFD
+      00053B 54 7F            [12] 1367 	anl	a,#0x7f
+      00053D FF               [12] 1368 	mov	r7,a
+                                   1369 ;	sniffer_fixed.c:348: if (pkt_len < 5) {
+      00053E BF 05 00         [24] 1370 	cjne	r7,#0x05,00273$
+      000541                       1371 00273$:
+      000541 50 0B            [24] 1372 	jnc	00105$
+                                   1373 ;	sniffer_fixed.c:350: while (RXFIFOCNT > 0) (void)RFD;
+      000543                       1374 00101$:
+      000543 90 61 9B         [24] 1375 	mov	dptr,#0x619b
+      000546 E0               [24] 1376 	movx	a,@dptr
+      000547 60 04            [24] 1377 	jz	00103$
+      000549 E5 D9            [12] 1378 	mov	a,_RFD
+      00054B 80 F6            [24] 1379 	sjmp	00101$
+      00054D                       1380 00103$:
+                                   1381 ;	sniffer_fixed.c:351: return;
+      00054D 22               [24] 1382 	ret
+      00054E                       1383 00105$:
+                                   1384 ;	sniffer_fixed.c:353: mpdu_len = (uint8_t)(pkt_len - 2);
+      00054E 8F 06            [24] 1385 	mov	ar6,r7
+      000550 1E               [12] 1386 	dec	r6
+      000551 1E               [12] 1387 	dec	r6
+                                   1388 ;	sniffer_fixed.c:356: if ((uint8_t)(RXFIFOCNT + 1) < pkt_len) {
+      000552 90 61 9B         [24] 1389 	mov	dptr,#0x619b
+      000555 E0               [24] 1390 	movx	a,@dptr
+      000556 FD               [12] 1391 	mov	r5,a
+      000557 0D               [12] 1392 	inc	r5
+      000558 C3               [12] 1393 	clr	c
+      000559 ED               [12] 1394 	mov	a,r5
+      00055A 9F               [12] 1395 	subb	a,r7
+      00055B 50 0B            [24] 1396 	jnc	00155$
+                                   1397 ;	sniffer_fixed.c:358: while (RXFIFOCNT > 0) (void)RFD;
+      00055D                       1398 00106$:
+      00055D 90 61 9B         [24] 1399 	mov	dptr,#0x619b
+      000560 E0               [24] 1400 	movx	a,@dptr
+      000561 60 04            [24] 1401 	jz	00108$
+      000563 E5 D9            [12] 1402 	mov	a,_RFD
+      000565 80 F6            [24] 1403 	sjmp	00106$
+      000567                       1404 00108$:
+                                   1405 ;	sniffer_fixed.c:359: return;
+      000567 22               [24] 1406 	ret
+                                   1407 ;	sniffer_fixed.c:362: for (i = 0; i < pkt_len; i++) pkt_buf[i] = RFD;
+      000568                       1408 00155$:
+      000568 7D 00            [12] 1409 	mov	r5,#0x00
+      00056A                       1410 00138$:
+      00056A C3               [12] 1411 	clr	c
+      00056B ED               [12] 1412 	mov	a,r5
+      00056C 9F               [12] 1413 	subb	a,r7
+      00056D 50 10            [24] 1414 	jnc	00111$
+      00056F ED               [12] 1415 	mov	a,r5
+      000570 24r29            [12] 1416 	add	a, #_handle_packet_pkt_buf_10000_45
+      000572 F5 82            [12] 1417 	mov	dpl,a
+      000574 E4               [12] 1418 	clr	a
+      000575 34s00            [12] 1419 	addc	a, #(_handle_packet_pkt_buf_10000_45 >> 8)
+      000577 F5 83            [12] 1420 	mov	dph,a
+      000579 E5 D9            [12] 1421 	mov	a,_RFD
+      00057B F0               [24] 1422 	movx	@dptr,a
+      00057C 0D               [12] 1423 	inc	r5
+      00057D 80 EB            [24] 1424 	sjmp	00138$
+      00057F                       1425 00111$:
+                                   1426 ;	sniffer_fixed.c:363: rssi    = pkt_buf[mpdu_len];      /* статус-байт 1 */
+      00057F EE               [12] 1427 	mov	a,r6
+      000580 24r29            [12] 1428 	add	a, #_handle_packet_pkt_buf_10000_45
+      000582 F5 82            [12] 1429 	mov	dpl,a
+      000584 E4               [12] 1430 	clr	a
+      000585 34s00            [12] 1431 	addc	a, #(_handle_packet_pkt_buf_10000_45 >> 8)
+      000587 F5 83            [12] 1432 	mov	dph,a
+      000589 E0               [24] 1433 	movx	a,@dptr
+      00058A FD               [12] 1434 	mov	r5,a
+                                   1435 ;	sniffer_fixed.c:364: crc_lqi = pkt_buf[mpdu_len + 1];  /* статус-байт 2: bit7 = CRC_OK, 6:0 = LQI */
+      00058B 8E 04            [24] 1436 	mov	ar4,r6
+      00058D EC               [12] 1437 	mov	a,r4
+      00058E 04               [12] 1438 	inc	a
+      00058F 24r29            [12] 1439 	add	a, #_handle_packet_pkt_buf_10000_45
+      000591 F5 82            [12] 1440 	mov	dpl,a
+      000593 E4               [12] 1441 	clr	a
+      000594 34s00            [12] 1442 	addc	a,#(_handle_packet_pkt_buf_10000_45 >> 8)
+      000596 F5 83            [12] 1443 	mov	dph,a
+      000598 E0               [24] 1444 	movx	a,@dptr
+      000599 FB               [12] 1445 	mov	r3,a
+                                   1446 ;	sniffer_fixed.c:366: if (!pan_pass_filter(pkt_buf, mpdu_len)) {
+      00059A 90r00r24         [24] 1447 	mov	dptr,#_pan_pass_filter_PARM_2
+      00059D EE               [12] 1448 	mov	a,r6
+      00059E F0               [24] 1449 	movx	@dptr,a
+      00059F 90r00r29         [24] 1450 	mov	dptr,#_handle_packet_pkt_buf_10000_45
+      0005A2 75 F0 00         [24] 1451 	mov	b, #0x00
+      0005A5 C0 07            [24] 1452 	push	ar7
+      0005A7 C0 06            [24] 1453 	push	ar6
+      0005A9 C0 05            [24] 1454 	push	ar5
+      0005AB C0 04            [24] 1455 	push	ar4
+      0005AD C0 03            [24] 1456 	push	ar3
+      0005AF 12r03rD9         [24] 1457 	lcall	_pan_pass_filter
+      0005B2 E5 82            [12] 1458 	mov	a, dpl
+      0005B4 D0 03            [24] 1459 	pop	ar3
+      0005B6 D0 04            [24] 1460 	pop	ar4
+      0005B8 D0 05            [24] 1461 	pop	ar5
+      0005BA D0 06            [24] 1462 	pop	ar6
+      0005BC D0 07            [24] 1463 	pop	ar7
+      0005BE 70 01            [24] 1464 	jnz	00113$
+                                   1465 ;	sniffer_fixed.c:368: return;
+      0005C0 22               [24] 1466 	ret
+      0005C1                       1467 00113$:
+                                   1468 ;	sniffer_fixed.c:375: if (g_raw_mode) {
+      0005C1 90r00r03         [24] 1469 	mov	dptr,#_g_raw_mode
+      0005C4 E0               [24] 1470 	movx	a,@dptr
+      0005C5 60 34            [24] 1471 	jz	00116$
+                                   1472 ;	sniffer_fixed.c:376: uart_send_hex(pkt_len);
+      0005C7 8F 82            [24] 1473 	mov	dpl, r7
+      0005C9 C0 07            [24] 1474 	push	ar7
+      0005CB 12r00r3F         [24] 1475 	lcall	_uart_send_hex
+      0005CE D0 07            [24] 1476 	pop	ar7
+                                   1477 ;	sniffer_fixed.c:377: for (i = 0; i < pkt_len; i++) uart_send_hex(pkt_buf[i]);
+      0005D0 7A 00            [12] 1478 	mov	r2,#0x00
+      0005D2                       1479 00141$:
+      0005D2 C3               [12] 1480 	clr	c
+      0005D3 EA               [12] 1481 	mov	a,r2
+      0005D4 9F               [12] 1482 	subb	a,r7
+      0005D5 50 1B            [24] 1483 	jnc	00114$
+      0005D7 EA               [12] 1484 	mov	a,r2
+      0005D8 24r29            [12] 1485 	add	a, #_handle_packet_pkt_buf_10000_45
+      0005DA F5 82            [12] 1486 	mov	dpl,a
+      0005DC E4               [12] 1487 	clr	a
+      0005DD 34s00            [12] 1488 	addc	a, #(_handle_packet_pkt_buf_10000_45 >> 8)
+      0005DF F5 83            [12] 1489 	mov	dph,a
+      0005E1 E0               [24] 1490 	movx	a,@dptr
+      0005E2 F5 82            [12] 1491 	mov	dpl,a
+      0005E4 C0 07            [24] 1492 	push	ar7
+      0005E6 C0 02            [24] 1493 	push	ar2
+      0005E8 12r00r3F         [24] 1494 	lcall	_uart_send_hex
+      0005EB D0 02            [24] 1495 	pop	ar2
+      0005ED D0 07            [24] 1496 	pop	ar7
+      0005EF 0A               [12] 1497 	inc	r2
+      0005F0 80 E0            [24] 1498 	sjmp	00141$
+      0005F2                       1499 00114$:
+                                   1500 ;	sniffer_fixed.c:378: uart_puts("\r\n");
+      0005F2 90r00r46         [24] 1501 	mov	dptr,#___str_9
+      0005F5 75 F0 80         [24] 1502 	mov	b, #0x80
+                                   1503 ;	sniffer_fixed.c:379: return;
+      0005F8 02r00rEE         [24] 1504 	ljmp	_uart_puts
+      0005FB                       1505 00116$:
+                                   1506 ;	sniffer_fixed.c:382: uint16_t fcf = (uint16_t)pkt_buf[0] | ((uint16_t)pkt_buf[1] << 8);
+      0005FB C0 03            [24] 1507 	push	ar3
+      0005FD 90r00r29         [24] 1508 	mov	dptr,#_handle_packet_pkt_buf_10000_45
+      000600 E0               [24] 1509 	movx	a,@dptr
+      000601 FF               [12] 1510 	mov	r7,a
+      000602 7A 00            [12] 1511 	mov	r2,#0x00
+      000604 90r00r2A         [24] 1512 	mov	dptr,#(_handle_packet_pkt_buf_10000_45 + 0x0001)
+      000607 E0               [24] 1513 	movx	a,@dptr
+      000608 F9               [12] 1514 	mov	r1,a
+      000609 E4               [12] 1515 	clr	a
+      00060A 42 07            [12] 1516 	orl	ar7,a
+      00060C E9               [12] 1517 	mov	a,r1
+      00060D 42 02            [12] 1518 	orl	ar2,a
+                                   1519 ;	sniffer_fixed.c:383: uint8_t seq = pkt_buf[2];
+      00060F 90r00r2B         [24] 1520 	mov	dptr,#(_handle_packet_pkt_buf_10000_45 + 0x0002)
+      000612 E0               [24] 1521 	movx	a,@dptr
+      000613 F9               [12] 1522 	mov	r1,a
+                                   1523 ;	sniffer_fixed.c:384: uint8_t dst_mode = (fcf >> 10) & 0x03;
+      000614 EA               [12] 1524 	mov	a,r2
+      000615 03               [12] 1525 	rr	a
+      000616 03               [12] 1526 	rr	a
+      000617 54 3F            [12] 1527 	anl	a,#0x3f
+      000619 F8               [12] 1528 	mov	r0,a
+      00061A 7B 00            [12] 1529 	mov	r3,#0x00
+      00061C 74 03            [12] 1530 	mov	a,#0x03
+      00061E 58               [12] 1531 	anl	a,r0
+      00061F F5*00            [12] 1532 	mov	_handle_packet_sloc0_1_0,a
+                                   1533 ;	sniffer_fixed.c:385: uint8_t src_mode = (fcf >> 14) & 0x03;
+      000621 EA               [12] 1534 	mov	a,r2
+      000622 23               [12] 1535 	rl	a
+      000623 23               [12] 1536 	rl	a
+      000624 54 03            [12] 1537 	anl	a,#0x03
+      000626 F8               [12] 1538 	mov	r0,a
+      000627 74 03            [12] 1539 	mov	a,#0x03
+      000629 58               [12] 1540 	anl	a,r0
+      00062A F5*01            [12] 1541 	mov	_handle_packet_sloc1_1_0,a
+                                   1542 ;	sniffer_fixed.c:386: uint8_t pan_comp = (fcf >> 6) & 0x01;
+      00062C EF               [12] 1543 	mov	a,r7
+      00062D 23               [12] 1544 	rl	a
+      00062E 23               [12] 1545 	rl	a
+      00062F 54 01            [12] 1546 	anl	a,#0x01
+      000631 F5*02            [12] 1547 	mov	_handle_packet_sloc2_1_0,a
+                                   1548 ;	sniffer_fixed.c:388: uart_send_hex(mpdu_len);      /* длина = MPDU без статуса */
+      000633 8E 82            [24] 1549 	mov	dpl, r6
+      000635 C0 06            [24] 1550 	push	ar6
+      000637 C0 05            [24] 1551 	push	ar5
+      000639 C0 04            [24] 1552 	push	ar4
+      00063B C0 03            [24] 1553 	push	ar3
+      00063D C0 01            [24] 1554 	push	ar1
+      00063F 12r00r3F         [24] 1555 	lcall	_uart_send_hex
+                                   1556 ;	sniffer_fixed.c:389: uart_send_byte('|');
+      000642 75 82 7C         [24] 1557 	mov	dpl, #0x7c
+      000645 12r00r2D         [24] 1558 	lcall	_uart_send_byte
+      000648 D0 01            [24] 1559 	pop	ar1
+                                   1560 ;	sniffer_fixed.c:390: uart_send_hex(seq);
+      00064A 89 82            [24] 1561 	mov	dpl, r1
+      00064C 12r00r3F         [24] 1562 	lcall	_uart_send_hex
+                                   1563 ;	sniffer_fixed.c:391: uart_send_byte('|');
+      00064F 75 82 7C         [24] 1564 	mov	dpl, #0x7c
+      000652 12r00r2D         [24] 1565 	lcall	_uart_send_byte
+      000655 D0 03            [24] 1566 	pop	ar3
+      000657 D0 04            [24] 1567 	pop	ar4
+      000659 D0 05            [24] 1568 	pop	ar5
+      00065B D0 06            [24] 1569 	pop	ar6
+                                   1570 ;	sniffer_fixed.c:394: uint8_t dst_offset = 4;
+      00065D 90r00rA9         [24] 1571 	mov	dptr,#_handle_packet_dst_offset_10002_53
+      000660 74 04            [12] 1572 	mov	a,#0x04
+      000662 F0               [24] 1573 	movx	@dptr,a
+                                   1574 ;	sniffer_fixed.c:395: if (dst_mode) {
+      000663 D0 03            [24] 1575 	pop	ar3
+      000665 E5*00            [12] 1576 	mov	a,_handle_packet_sloc0_1_0
+      000667 60 64            [24] 1577 	jz	00123$
+                                   1578 ;	sniffer_fixed.c:396: dst_offset += 2;
+      000669 90r00rA9         [24] 1579 	mov	dptr,#_handle_packet_dst_offset_10002_53
+      00066C 74 06            [12] 1580 	mov	a,#0x06
+      00066E F0               [24] 1581 	movx	@dptr,a
+                                   1582 ;	sniffer_fixed.c:397: if (dst_mode == 2) {
+      00066F 74 02            [12] 1583 	mov	a,#0x02
+      000671 B5*00 2A         [24] 1584 	cjne	a,_handle_packet_sloc0_1_0,00120$
+                                   1585 ;	sniffer_fixed.c:398: uart_send_hex(pkt_buf[dst_offset]);
+      000674 90r00r2F         [24] 1586 	mov	dptr,#(_handle_packet_pkt_buf_10000_45 + 0x0006)
+      000677 E0               [24] 1587 	movx	a,@dptr
+      000678 F5 82            [12] 1588 	mov	dpl,a
+      00067A C0 06            [24] 1589 	push	ar6
+      00067C C0 05            [24] 1590 	push	ar5
+      00067E C0 04            [24] 1591 	push	ar4
+      000680 C0 03            [24] 1592 	push	ar3
+      000682 12r00r3F         [24] 1593 	lcall	_uart_send_hex
+                                   1594 ;	sniffer_fixed.c:399: uart_send_hex(pkt_buf[dst_offset + 1]);
+      000685 90r00r30         [24] 1595 	mov	dptr,#(_handle_packet_pkt_buf_10000_45 + 0x0007)
+      000688 E0               [24] 1596 	movx	a,@dptr
+      000689 F5 82            [12] 1597 	mov	dpl,a
+      00068B 12r00r3F         [24] 1598 	lcall	_uart_send_hex
+      00068E D0 03            [24] 1599 	pop	ar3
+      000690 D0 04            [24] 1600 	pop	ar4
+      000692 D0 05            [24] 1601 	pop	ar5
+      000694 D0 06            [24] 1602 	pop	ar6
+                                   1603 ;	sniffer_fixed.c:400: dst_offset += 2;
+      000696 90r00rA9         [24] 1604 	mov	dptr,#_handle_packet_dst_offset_10002_53
+      000699 74 08            [12] 1605 	mov	a,#0x08
+      00069B F0               [24] 1606 	movx	@dptr,a
+      00069C 80 48            [24] 1607 	sjmp	00124$
+      00069E                       1608 00120$:
+                                   1609 ;	sniffer_fixed.c:401: } else if (dst_mode == 3) {
+      00069E 74 03            [12] 1610 	mov	a,#0x03
+      0006A0 B5*00 43         [24] 1611 	cjne	a,_handle_packet_sloc0_1_0,00124$
+                                   1612 ;	sniffer_fixed.c:402: uart_send_hex(pkt_buf[dst_offset]);
+      0006A3 90r00r2F         [24] 1613 	mov	dptr,#(_handle_packet_pkt_buf_10000_45 + 0x0006)
+      0006A6 E0               [24] 1614 	movx	a,@dptr
+      0006A7 F5 82            [12] 1615 	mov	dpl,a
+      0006A9 C0 06            [24] 1616 	push	ar6
+      0006AB C0 05            [24] 1617 	push	ar5
+      0006AD C0 04            [24] 1618 	push	ar4
+      0006AF C0 03            [24] 1619 	push	ar3
+      0006B1 12r00r3F         [24] 1620 	lcall	_uart_send_hex
+                                   1621 ;	sniffer_fixed.c:403: uart_send_hex(pkt_buf[dst_offset + 1]);
+      0006B4 90r00r30         [24] 1622 	mov	dptr,#(_handle_packet_pkt_buf_10000_45 + 0x0007)
+      0006B7 E0               [24] 1623 	movx	a,@dptr
+      0006B8 F5 82            [12] 1624 	mov	dpl,a
+      0006BA 12r00r3F         [24] 1625 	lcall	_uart_send_hex
+      0006BD D0 03            [24] 1626 	pop	ar3
+      0006BF D0 04            [24] 1627 	pop	ar4
+      0006C1 D0 05            [24] 1628 	pop	ar5
+      0006C3 D0 06            [24] 1629 	pop	ar6
+                                   1630 ;	sniffer_fixed.c:404: dst_offset += 8;
+      0006C5 90r00rA9         [24] 1631 	mov	dptr,#_handle_packet_dst_offset_10002_53
+      0006C8 74 0E            [12] 1632 	mov	a,#0x0e
+      0006CA F0               [24] 1633 	movx	@dptr,a
+      0006CB 80 19            [24] 1634 	sjmp	00124$
+      0006CD                       1635 00123$:
+                                   1636 ;	sniffer_fixed.c:407: uart_puts("no_dst");
+      0006CD 90r00r63         [24] 1637 	mov	dptr,#___str_12
+      0006D0 75 F0 80         [24] 1638 	mov	b, #0x80
+      0006D3 C0 06            [24] 1639 	push	ar6
+      0006D5 C0 05            [24] 1640 	push	ar5
+      0006D7 C0 04            [24] 1641 	push	ar4
+      0006D9 C0 03            [24] 1642 	push	ar3
+      0006DB 12r00rEE         [24] 1643 	lcall	_uart_puts
+      0006DE D0 03            [24] 1644 	pop	ar3
+      0006E0 D0 04            [24] 1645 	pop	ar4
+      0006E2 D0 05            [24] 1646 	pop	ar5
+      0006E4 D0 06            [24] 1647 	pop	ar6
+      0006E6                       1648 00124$:
+                                   1649 ;	sniffer_fixed.c:409: uart_send_byte('|');
+      0006E6 75 82 7C         [24] 1650 	mov	dpl, #0x7c
+      0006E9 C0 06            [24] 1651 	push	ar6
+      0006EB C0 05            [24] 1652 	push	ar5
+      0006ED C0 04            [24] 1653 	push	ar4
+      0006EF C0 03            [24] 1654 	push	ar3
+      0006F1 12r00r2D         [24] 1655 	lcall	_uart_send_byte
+      0006F4 D0 03            [24] 1656 	pop	ar3
+      0006F6 D0 04            [24] 1657 	pop	ar4
+      0006F8 D0 05            [24] 1658 	pop	ar5
+      0006FA D0 06            [24] 1659 	pop	ar6
+                                   1660 ;	sniffer_fixed.c:412: if (src_mode) {
+      0006FC E5*01            [12] 1661 	mov	a,_handle_packet_sloc1_1_0
+      0006FE 70 03            [24] 1662 	jnz	00287$
+      000700 02r07rB9         [24] 1663 	ljmp	00132$
+      000703                       1664 00287$:
+                                   1665 ;	sniffer_fixed.c:413: if (!(dst_mode && pan_comp)) dst_offset += 2;
+      000703 E5*00            [12] 1666 	mov	a,_handle_packet_sloc0_1_0
+      000705 60 04            [24] 1667 	jz	00125$
+      000707 E5*02            [12] 1668 	mov	a,_handle_packet_sloc2_1_0
+      000709 70 07            [24] 1669 	jnz	00126$
+      00070B                       1670 00125$:
+      00070B 90r00rA9         [24] 1671 	mov	dptr,#_handle_packet_dst_offset_10002_53
+      00070E E0               [24] 1672 	movx	a,@dptr
+      00070F 24 02            [12] 1673 	add	a,#0x02
+      000711 F0               [24] 1674 	movx	@dptr,a
+      000712                       1675 00126$:
+                                   1676 ;	sniffer_fixed.c:414: if (src_mode == 2) {
+      000712 74 02            [12] 1677 	mov	a,#0x02
+      000714 B5*01 51         [24] 1678 	cjne	a,_handle_packet_sloc1_1_0,00129$
+                                   1679 ;	sniffer_fixed.c:415: uart_send_hex(pkt_buf[dst_offset]);
+      000717 90r00rA9         [24] 1680 	mov	dptr,#_handle_packet_dst_offset_10002_53
+      00071A E0               [24] 1681 	movx	a,@dptr
+      00071B FF               [12] 1682 	mov	r7,a
+      00071C 24r29            [12] 1683 	add	a, #_handle_packet_pkt_buf_10000_45
+      00071E F5 82            [12] 1684 	mov	dpl,a
+      000720 E4               [12] 1685 	clr	a
+      000721 34s00            [12] 1686 	addc	a, #(_handle_packet_pkt_buf_10000_45 >> 8)
+      000723 F5 83            [12] 1687 	mov	dph,a
+      000725 E0               [24] 1688 	movx	a,@dptr
+      000726 F5 82            [12] 1689 	mov	dpl,a
+      000728 C0 07            [24] 1690 	push	ar7
+      00072A C0 06            [24] 1691 	push	ar6
+      00072C C0 05            [24] 1692 	push	ar5
+      00072E C0 04            [24] 1693 	push	ar4
+      000730 C0 03            [24] 1694 	push	ar3
+      000732 12r00r3F         [24] 1695 	lcall	_uart_send_hex
+      000735 D0 03            [24] 1696 	pop	ar3
+      000737 D0 04            [24] 1697 	pop	ar4
+      000739 D0 05            [24] 1698 	pop	ar5
+      00073B D0 06            [24] 1699 	pop	ar6
+      00073D D0 07            [24] 1700 	pop	ar7
+                                   1701 ;	sniffer_fixed.c:416: uart_send_hex(pkt_buf[dst_offset + 1]);
+      00073F 7A 00            [12] 1702 	mov	r2,#0x00
+      000741 0F               [12] 1703 	inc	r7
+      000742 BF 00 01         [24] 1704 	cjne	r7,#0x00,00292$
+      000745 0A               [12] 1705 	inc	r2
+      000746                       1706 00292$:
+      000746 EF               [12] 1707 	mov	a,r7
+      000747 24r29            [12] 1708 	add	a, #_handle_packet_pkt_buf_10000_45
+      000749 F5 82            [12] 1709 	mov	dpl,a
+      00074B EA               [12] 1710 	mov	a,r2
+      00074C 34s00            [12] 1711 	addc	a, #(_handle_packet_pkt_buf_10000_45 >> 8)
+      00074E F5 83            [12] 1712 	mov	dph,a
+      000750 E0               [24] 1713 	movx	a,@dptr
+      000751 F5 82            [12] 1714 	mov	dpl,a
+      000753 C0 06            [24] 1715 	push	ar6
+      000755 C0 05            [24] 1716 	push	ar5
+      000757 C0 04            [24] 1717 	push	ar4
+      000759 C0 03            [24] 1718 	push	ar3
+      00075B 12r00r3F         [24] 1719 	lcall	_uart_send_hex
+      00075E D0 03            [24] 1720 	pop	ar3
+      000760 D0 04            [24] 1721 	pop	ar4
+      000762 D0 05            [24] 1722 	pop	ar5
+      000764 D0 06            [24] 1723 	pop	ar6
+      000766 80 6A            [24] 1724 	sjmp	00133$
+      000768                       1725 00129$:
+                                   1726 ;	sniffer_fixed.c:418: uart_send_hex(pkt_buf[dst_offset]);
+      000768 90r00rA9         [24] 1727 	mov	dptr,#_handle_packet_dst_offset_10002_53
+      00076B E0               [24] 1728 	movx	a,@dptr
+      00076C FF               [12] 1729 	mov	r7,a
+      00076D 24r29            [12] 1730 	add	a, #_handle_packet_pkt_buf_10000_45
+      00076F F5 82            [12] 1731 	mov	dpl,a
+      000771 E4               [12] 1732 	clr	a
+      000772 34s00            [12] 1733 	addc	a, #(_handle_packet_pkt_buf_10000_45 >> 8)
+      000774 F5 83            [12] 1734 	mov	dph,a
+      000776 E0               [24] 1735 	movx	a,@dptr
+      000777 F5 82            [12] 1736 	mov	dpl,a
+      000779 C0 07            [24] 1737 	push	ar7
+      00077B C0 06            [24] 1738 	push	ar6
+      00077D C0 05            [24] 1739 	push	ar5
+      00077F C0 04            [24] 1740 	push	ar4
+      000781 C0 03            [24] 1741 	push	ar3
+      000783 12r00r3F         [24] 1742 	lcall	_uart_send_hex
+      000786 D0 03            [24] 1743 	pop	ar3
+      000788 D0 04            [24] 1744 	pop	ar4
+      00078A D0 05            [24] 1745 	pop	ar5
+      00078C D0 06            [24] 1746 	pop	ar6
+      00078E D0 07            [24] 1747 	pop	ar7
+                                   1748 ;	sniffer_fixed.c:419: uart_send_hex(pkt_buf[dst_offset + 1]);
+      000790 7A 00            [12] 1749 	mov	r2,#0x00
+      000792 0F               [12] 1750 	inc	r7
+      000793 BF 00 01         [24] 1751 	cjne	r7,#0x00,00293$
+      000796 0A               [12] 1752 	inc	r2
+      000797                       1753 00293$:
+      000797 EF               [12] 1754 	mov	a,r7
+      000798 24r29            [12] 1755 	add	a, #_handle_packet_pkt_buf_10000_45
+      00079A F5 82            [12] 1756 	mov	dpl,a
+      00079C EA               [12] 1757 	mov	a,r2
+      00079D 34s00            [12] 1758 	addc	a, #(_handle_packet_pkt_buf_10000_45 >> 8)
+      00079F F5 83            [12] 1759 	mov	dph,a
+      0007A1 E0               [24] 1760 	movx	a,@dptr
+      0007A2 F5 82            [12] 1761 	mov	dpl,a
+      0007A4 C0 06            [24] 1762 	push	ar6
+      0007A6 C0 05            [24] 1763 	push	ar5
+      0007A8 C0 04            [24] 1764 	push	ar4
+      0007AA C0 03            [24] 1765 	push	ar3
+      0007AC 12r00r3F         [24] 1766 	lcall	_uart_send_hex
+      0007AF D0 03            [24] 1767 	pop	ar3
+      0007B1 D0 04            [24] 1768 	pop	ar4
+      0007B3 D0 05            [24] 1769 	pop	ar5
+      0007B5 D0 06            [24] 1770 	pop	ar6
+      0007B7 80 19            [24] 1771 	sjmp	00133$
+      0007B9                       1772 00132$:
+                                   1773 ;	sniffer_fixed.c:422: uart_puts("no_src");
+      0007B9 90r00r6A         [24] 1774 	mov	dptr,#___str_13
+      0007BC 75 F0 80         [24] 1775 	mov	b, #0x80
+      0007BF C0 06            [24] 1776 	push	ar6
+      0007C1 C0 05            [24] 1777 	push	ar5
+      0007C3 C0 04            [24] 1778 	push	ar4
+      0007C5 C0 03            [24] 1779 	push	ar3
+      0007C7 12r00rEE         [24] 1780 	lcall	_uart_puts
+      0007CA D0 03            [24] 1781 	pop	ar3
+      0007CC D0 04            [24] 1782 	pop	ar4
+      0007CE D0 05            [24] 1783 	pop	ar5
+      0007D0 D0 06            [24] 1784 	pop	ar6
+      0007D2                       1785 00133$:
+                                   1786 ;	sniffer_fixed.c:424: uart_send_byte('|');
+      0007D2 75 82 7C         [24] 1787 	mov	dpl, #0x7c
+      0007D5 C0 06            [24] 1788 	push	ar6
+      0007D7 C0 05            [24] 1789 	push	ar5
+      0007D9 C0 04            [24] 1790 	push	ar4
+      0007DB C0 03            [24] 1791 	push	ar3
+      0007DD 12r00r2D         [24] 1792 	lcall	_uart_send_byte
+      0007E0 D0 03            [24] 1793 	pop	ar3
+      0007E2 D0 04            [24] 1794 	pop	ar4
+      0007E4 D0 05            [24] 1795 	pop	ar5
+      0007E6 D0 06            [24] 1796 	pop	ar6
+                                   1797 ;	sniffer_fixed.c:426: uart_send_byte(crc_lqi & 0x80 ? '1' : '0');   /* CRC OK */
+      0007E8 EB               [12] 1798 	mov	a,r3
+      0007E9 30 E7 04         [24] 1799 	jnb	acc.7,00148$
+      0007EC 7F 31            [12] 1800 	mov	r7,#0x31
+      0007EE 80 02            [24] 1801 	sjmp	00149$
+      0007F0                       1802 00148$:
+      0007F0 7F 30            [12] 1803 	mov	r7,#0x30
+      0007F2                       1804 00149$:
+      0007F2 8F 82            [24] 1805 	mov	dpl, r7
+      0007F4 C0 06            [24] 1806 	push	ar6
+      0007F6 C0 05            [24] 1807 	push	ar5
+      0007F8 C0 04            [24] 1808 	push	ar4
+      0007FA 12r00r2D         [24] 1809 	lcall	_uart_send_byte
+                                   1810 ;	sniffer_fixed.c:427: uart_send_byte('|');
+      0007FD 75 82 7C         [24] 1811 	mov	dpl, #0x7c
+      000800 12r00r2D         [24] 1812 	lcall	_uart_send_byte
+      000803 D0 04            [24] 1813 	pop	ar4
+      000805 D0 05            [24] 1814 	pop	ar5
+                                   1815 ;	sniffer_fixed.c:428: uart_send_hex(rssi);
+      000807 8D 82            [24] 1816 	mov	dpl, r5
+      000809 C0 04            [24] 1817 	push	ar4
+      00080B 12r00r3F         [24] 1818 	lcall	_uart_send_hex
+                                   1819 ;	sniffer_fixed.c:429: uart_send_byte('|');
+      00080E 75 82 7C         [24] 1820 	mov	dpl, #0x7c
+      000811 12r00r2D         [24] 1821 	lcall	_uart_send_byte
+      000814 D0 04            [24] 1822 	pop	ar4
+      000816 D0 06            [24] 1823 	pop	ar6
+                                   1824 ;	sniffer_fixed.c:431: for (i = 0; i < mpdu_len; i++) {
+      000818 EC               [12] 1825 	mov	a,r4
+      000819 14               [12] 1826 	dec	a
+      00081A FF               [12] 1827 	mov	r7,a
+      00081B 7D 00            [12] 1828 	mov	r5,#0x00
+      00081D                       1829 00144$:
+      00081D C3               [12] 1830 	clr	c
+      00081E ED               [12] 1831 	mov	a,r5
+      00081F 9E               [12] 1832 	subb	a,r6
+      000820 50 38            [24] 1833 	jnc	00136$
+                                   1834 ;	sniffer_fixed.c:432: uart_send_hex(pkt_buf[i]);
+      000822 ED               [12] 1835 	mov	a,r5
+      000823 24r29            [12] 1836 	add	a, #_handle_packet_pkt_buf_10000_45
+      000825 F5 82            [12] 1837 	mov	dpl,a
+      000827 E4               [12] 1838 	clr	a
+      000828 34s00            [12] 1839 	addc	a, #(_handle_packet_pkt_buf_10000_45 >> 8)
+      00082A F5 83            [12] 1840 	mov	dph,a
+      00082C E0               [24] 1841 	movx	a,@dptr
+      00082D F5 82            [12] 1842 	mov	dpl,a
+      00082F C0 07            [24] 1843 	push	ar7
+      000831 C0 06            [24] 1844 	push	ar6
+      000833 C0 05            [24] 1845 	push	ar5
+      000835 12r00r3F         [24] 1846 	lcall	_uart_send_hex
+      000838 D0 05            [24] 1847 	pop	ar5
+      00083A D0 06            [24] 1848 	pop	ar6
+      00083C D0 07            [24] 1849 	pop	ar7
+                                   1850 ;	sniffer_fixed.c:433: if (i < mpdu_len - 1) uart_send_byte(':');
+      00083E 8D 04            [24] 1851 	mov	ar4,r5
+      000840 C3               [12] 1852 	clr	c
+      000841 EC               [12] 1853 	mov	a,r4
+      000842 9F               [12] 1854 	subb	a,r7
+      000843 50 12            [24] 1855 	jnc	00145$
+      000845 75 82 3A         [24] 1856 	mov	dpl, #0x3a
+      000848 C0 07            [24] 1857 	push	ar7
+      00084A C0 06            [24] 1858 	push	ar6
+      00084C C0 05            [24] 1859 	push	ar5
+      00084E 12r00r2D         [24] 1860 	lcall	_uart_send_byte
+      000851 D0 05            [24] 1861 	pop	ar5
+      000853 D0 06            [24] 1862 	pop	ar6
+      000855 D0 07            [24] 1863 	pop	ar7
+      000857                       1864 00145$:
+                                   1865 ;	sniffer_fixed.c:431: for (i = 0; i < mpdu_len; i++) {
+      000857 0D               [12] 1866 	inc	r5
+      000858 80 C3            [24] 1867 	sjmp	00144$
+      00085A                       1868 00136$:
+                                   1869 ;	sniffer_fixed.c:435: uart_puts("\r\n");
+      00085A 90r00r46         [24] 1870 	mov	dptr,#___str_9
+      00085D 75 F0 80         [24] 1871 	mov	b, #0x80
+                                   1872 ;	sniffer_fixed.c:436: }
+      000860 02r00rEE         [24] 1873 	ljmp	_uart_puts
+                                   1874 ;------------------------------------------------------------
+                                   1875 ;Allocation info for local variables in function 'main'
+                                   1876 ;------------------------------------------------------------
+                                   1877 ;	sniffer_fixed.c:439: void main(void) {
+                                   1878 ;	-----------------------------------------
+                                   1879 ;	 function main
+                                   1880 ;	-----------------------------------------
+      000863                       1881 _main:
+                                   1882 ;	sniffer_fixed.c:442: g_channel = 11;
+      000863 90r00r00         [24] 1883 	mov	dptr,#_g_channel
+      000866 74 0B            [12] 1884 	mov	a,#0x0b
+      000868 F0               [24] 1885 	movx	@dptr,a
+                                   1886 ;	sniffer_fixed.c:443: g_pan_filter = PAN_BROADCAST;   /* promiscuous по умолчанию */
+      000869 90r00r01         [24] 1887 	mov	dptr,#_g_pan_filter
+      00086C 74 FF            [12] 1888 	mov	a,#0xff
+      00086E F0               [24] 1889 	movx	@dptr,a
+      00086F A3               [24] 1890 	inc	dptr
+      000870 F0               [24] 1891 	movx	@dptr,a
+                                   1892 ;	sniffer_fixed.c:444: g_raw_mode = 0;                 /* по умолчанию полевой лог */
+      000871 90r00r03         [24] 1893 	mov	dptr,#_g_raw_mode
+      000874 E4               [12] 1894 	clr	a
+      000875 F0               [24] 1895 	movx	@dptr,a
+                                   1896 ;	sniffer_fixed.c:446: clock_init();
+      000876 12r00r00         [24] 1897 	lcall	_clock_init
+                                   1898 ;	sniffer_fixed.c:447: uart_init();
+      000879 12r00r0C         [24] 1899 	lcall	_uart_init
+                                   1900 ;	sniffer_fixed.c:448: radio_sniffer_init();
+      00087C 12r03rB6         [24] 1901 	lcall	_radio_sniffer_init
+                                   1902 ;	sniffer_fixed.c:449: uart_puts("SNIFFER v2 READY\r\n");
+      00087F 90r00r71         [24] 1903 	mov	dptr,#___str_14
+      000882 75 F0 80         [24] 1904 	mov	b, #0x80
+      000885 12r00rEE         [24] 1905 	lcall	_uart_puts
+                                   1906 ;	sniffer_fixed.c:451: while (1) {
+      000888                       1907 00104$:
+                                   1908 ;	sniffer_fixed.c:452: uart_check_cmd();
+      000888 12r01r44         [24] 1909 	lcall	_uart_check_cmd
+                                   1910 ;	sniffer_fixed.c:453: rferr_check();
+      00088B 12r05r2C         [24] 1911 	lcall	_rferr_check
+                                   1912 ;	sniffer_fixed.c:455: if (RFIRQF0 & 0x40) {      /* RXPKTDONE */
+      00088E E5 E9            [12] 1913 	mov	a,_RFIRQF0
+      000890 30 E6 F5         [24] 1914 	jnb	acc.6,00104$
+                                   1915 ;	sniffer_fixed.c:456: RFIRQF0 &= ~0x40;
+      000893 53 E9 BF         [24] 1916 	anl	_RFIRQF0,#0xbf
+                                   1917 ;	sniffer_fixed.c:457: S1CON = 0x00;
+      000896 75 9B 00         [24] 1918 	mov	_S1CON,#0x00
+                                   1919 ;	sniffer_fixed.c:458: handle_packet();
+      000899 12r05r39         [24] 1920 	lcall	_handle_packet
+                                   1921 ;	sniffer_fixed.c:461: }
+      00089C 80 EA            [24] 1922 	sjmp	00104$
+                                   1923 	.area CSEG    (CODE)
+                                   1924 	.area CONST   (CODE)
+                                   1925 	.area CONST   (CODE)
+      000000                       1926 ___str_1:
+      000000 52 41 57 20 4F 4E     1927 	.ascii "RAW ON"
+      000006 0D                    1928 	.db 0x0d
+      000007 0A                    1929 	.db 0x0a
+      000008 00                    1930 	.db 0x00
+                                   1931 	.area CSEG    (CODE)
+                                   1932 	.area CONST   (CODE)
+      000009                       1933 ___str_2:
+      000009 46 4C 44 20 4F 4E     1934 	.ascii "FLD ON"
+      00000F 0D                    1935 	.db 0x0d
+      000010 0A                    1936 	.db 0x0a
+      000011 00                    1937 	.db 0x00
+                                   1938 	.area CSEG    (CODE)
+                                   1939 	.area CONST   (CODE)
+      000012                       1940 ___str_3:
+      000012 43 48 3A              1941 	.ascii "CH:"
+      000015 00                    1942 	.db 0x00
+                                   1943 	.area CSEG    (CODE)
+                                   1944 	.area CONST   (CODE)
+      000016                       1945 ___str_4:
+      000016 20 50 41 4E 3A        1946 	.ascii " PAN:"
+      00001B 00                    1947 	.db 0x00
+                                   1948 	.area CSEG    (CODE)
+                                   1949 	.area CONST   (CODE)
+      00001C                       1950 ___str_5:
+      00001C 20 52 41 57           1951 	.ascii " RAW"
+      000020 0D                    1952 	.db 0x0d
+      000021 0A                    1953 	.db 0x0a
+      000022 00                    1954 	.db 0x00
+                                   1955 	.area CSEG    (CODE)
+                                   1956 	.area CONST   (CODE)
+      000023                       1957 ___str_6:
+      000023 20 46 4C 44           1958 	.ascii " FLD"
+      000027 0D                    1959 	.db 0x0d
+      000028 0A                    1960 	.db 0x0a
+      000029 00                    1961 	.db 0x00
+                                   1962 	.area CSEG    (CODE)
+                                   1963 	.area CONST   (CODE)
+      00002A                       1964 ___str_7:
+      00002A 45 52 52 20 50 41 4E  1965 	.ascii "ERR PAN (1-4 hex)"
+             20 28 31 2D 34 20 68
+             65 78 29
+      00003B 0D                    1966 	.db 0x0d
+      00003C 0A                    1967 	.db 0x0a
+      00003D 00                    1968 	.db 0x00
+                                   1969 	.area CSEG    (CODE)
+                                   1970 	.area CONST   (CODE)
+      00003E                       1971 ___str_8:
+      00003E 43 48 20 53 45 54 3A  1972 	.ascii "CH SET:"
+      000045 00                    1973 	.db 0x00
+                                   1974 	.area CSEG    (CODE)
+                                   1975 	.area CONST   (CODE)
+      000046                       1976 ___str_9:
+      000046 0D                    1977 	.db 0x0d
+      000047 0A                    1978 	.db 0x0a
+      000048 00                    1979 	.db 0x00
+                                   1980 	.area CSEG    (CODE)
+                                   1981 	.area CONST   (CODE)
+      000049                       1982 ___str_10:
+      000049 45 52 52 20 43 48 20  1983 	.ascii "ERR CH (11-26)"
+             28 31 31 2D 32 36 29
+      000057 0D                    1984 	.db 0x0d
+      000058 0A                    1985 	.db 0x0a
+      000059 00                    1986 	.db 0x00
+                                   1987 	.area CSEG    (CODE)
+                                   1988 	.area CONST   (CODE)
+      00005A                       1989 ___str_11:
+      00005A 50 41 4E 20 53 45 54  1990 	.ascii "PAN SET:"
+             3A
+      000062 00                    1991 	.db 0x00
+                                   1992 	.area CSEG    (CODE)
+                                   1993 	.area CONST   (CODE)
+      000063                       1994 ___str_12:
+      000063 6E 6F 5F 64 73 74     1995 	.ascii "no_dst"
+      000069 00                    1996 	.db 0x00
+                                   1997 	.area CSEG    (CODE)
+                                   1998 	.area CONST   (CODE)
+      00006A                       1999 ___str_13:
+      00006A 6E 6F 5F 73 72 63     2000 	.ascii "no_src"
+      000070 00                    2001 	.db 0x00
+                                   2002 	.area CSEG    (CODE)
+                                   2003 	.area CONST   (CODE)
+      000071                       2004 ___str_14:
+      000071 53 4E 49 46 46 45 52  2005 	.ascii "SNIFFER v2 READY"
+             20 76 32 20 52 45 41
+             44 59
+      000081 0D                    2006 	.db 0x0d
+      000082 0A                    2007 	.db 0x0a
+      000083 00                    2008 	.db 0x00
+                                   2009 	.area CSEG    (CODE)
+                                   2010 	.area XINIT   (CODE)
+                                   2011 	.area CABS    (ABS,CODE)
